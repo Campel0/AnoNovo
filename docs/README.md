@@ -60,12 +60,11 @@ O navegador nunca acessa o banco.
 
 ```
 AnoNovo/
-├── api/src/
+├── backend/src/
 │   ├── routes/  controllers/  services/  repositories/
 │   ├── middlewares/   (autenticação, papel, erros, limite de tentativas)
 │   ├── config/        (banco, e-mail)
 │   └── server.js
-├── api/tests/
 ├── web/src/
 │   ├── app/  components/  lib/  utils/
 │   └── features/ (auth, pedidos, ingressos, admin, portaria)
@@ -125,7 +124,7 @@ VITE_API_URL=http://localhost:3000
 
 ## Publicação no Vercel
 
-O projeto usa um único projeto Vercel: o Express é publicado como Function e o build do Vite é gerado em `public/`, servido pela CDN no mesmo domínio. Em produção, o frontend usa a própria origem para chamar a API; não configure `VITE_API_URL` no Vercel. O Vite ainda pode ser iniciado localmente em `web/` e a API em `api/`, ou ambos pelos scripts `npm run dev:web` e `npm run dev:api` na raiz.
+O projeto usa um único projeto Vercel: o Express é publicado como Function e o build do Vite é gerado em `public/`, servido pela CDN no mesmo domínio. O código-fonte da API fica em `backend/`, pois o Vercel interpreta JavaScript em `api/` como funções independentes e o plano Hobby limita cada implantação a 12. As credenciais locais continuam em `api/.env`. Em produção, o frontend usa a própria origem para chamar a API; não configure `VITE_API_URL` no Vercel. Inicie os servidores locais com `npm run dev:web` e `npm run dev:api` na raiz.
 
 Importe `Campel0/AnoNovo` no Vercel com o diretório raiz `./` e mantenha o preset Express. Antes do deploy de produção, configure no ambiente **Production** as variáveis `DATABASE_URL` (string pooled do Neon), `JWT_SECRET` (segredo aleatório forte), `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` e `SMTP_PASS`. Configure `WEB_URL` com o domínio de produção do projeto; se omitida, links de e-mail usam a URL de deploy fornecida pelo Vercel. Não cadastre segredos com prefixo `VITE_`, pois essas variáveis são incorporadas ao JavaScript público.
 
@@ -148,7 +147,7 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 - **Informado pelo organizador:** projeto e tabelas do Neon foram criados; o novo `JWT_SECRET` foi colocado no `.env` local. Os arquivos `.env` não foram lidos para confirmar valores.
 - **Conexão local atual:** o processo da API foi iniciado com acesso de rede autorizado; `/ready` respondeu `200 { ok: true }` e `/precos` devolveu os três valores cadastrados. O Vite local respondeu `200` em `http://localhost:5173/`. O processo anterior retornava `EACCES` ao tentar abrir conexão TCP com o Neon.
 - **Limite por conta:** cada conta pode manter até cinco ingressos em pedidos aguardando pagamento ainda válidos, em análise ou aprovados. Pedidos expirados, recusados, cancelados e reembolsados deixam de consumir o limite; upgrades de open bar não criam ingresso adicional.
-- **E-mail de verificação:** o acesso ao Neon foi restabelecido (`/ready` respondeu HTTP 200). A causa era `ReferenceError: text is not defined` em `api/src/config/email.js`; corrigi o mapeamento de `texto` para `text`. Após a correção, o SMTP aceitou a mensagem e o organizador confirmou que o e-mail chegou à caixa de entrada.
+- **E-mail de verificação:** o acesso ao Neon foi restabelecido (`/ready` respondeu HTTP 200). A causa era `ReferenceError: text is not defined` em `backend/src/config/email.js`; corrigi o mapeamento de `texto` para `text`. Após a correção, o SMTP aceitou a mensagem e o organizador confirmou que o e-mail chegou à caixa de entrada.
 - **Conta do organizador:** papel `admin` foi configurado no Neon a pedido do organizador.
 - **Dados de teste da conta admin:** a pedido do organizador, os quatro pedidos de teste foram excluídos do Neon (dois aprovados, um recusado e um cancelado; R$ 130,00 aprovados). Não havia ingressos vinculados no momento da limpeza. A conta e o papel `admin` foram mantidos; a conta ficou sem pedidos e ingressos, e esses pedidos deixaram de compor a arrecadação exibida no painel.
 - **Pedido em análise sem ingresso:** a API responde `409` e o painel desabilita a aprovação de pedidos sem ingresso associado. O pedido de teste sem ingresso foi removido junto com os demais dados de teste da conta admin.
@@ -157,7 +156,7 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 - **Pagamento Pix:** chave, banco e recebedor foram configurados na linha de `public.configuracao` do Neon; a grafia do recebedor foi corrigida e verificada sem imprimir o nome ou a chave. Os três preços estão cadastrados e as vendas estão abertas. As telas agora exibem botão para copiar a chave Pix. Ainda falta confirmar a criação de um pedido na interface.
 - **Deploy Vercel preparado:** workspace npm e lockfile na raiz, `index.js` importa Express diretamente e exporta a aplicação como serverless, build Vite em `public/`, chamada da API same-origin em produção, CORS de desenvolvimento restrito ao localhost e cabeçalhos de segurança na configuração Vercel. Os bindings Linux x64 GNU do Rolldown, Tailwind e Lightning CSS estão declarados como dependências opcionais para não depender dos bindings que o lockfile Windows omite. `npm run build` concluiu localmente; `npm ci --dry-run --os=linux --cpu=x64` confirmou que o lockfile seleciona os três pacotes Linux.
 - **Ainda não publicado:** a CLI Vercel está sem autenticação nesta máquina e o projeto ainda não foi vinculado; as variáveis de produção precisam ser cadastradas no painel antes de um deploy funcional. A publicação e os fluxos hospedados continuam pendentes.
-- **Pendente:** não há pasta `api/tests` nem script de testes nos `package.json`; o fluxo de produção ainda precisa ser verificado após configurar e publicar o projeto.
+- **Pendente:** não há pasta `backend/tests` nem script de testes nos `package.json`; o fluxo de produção ainda precisa ser verificado após configurar e publicar o projeto.
 - **Pendente de segurança:** confirmar a rotação/invalidação de qualquer segredo anteriormente exposto e configurar os segredos no ambiente de produção. Não reutilize credenciais expostas.
 
 ### Implementação registrada no código
@@ -277,36 +276,36 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 
 | Área          | Estado desta atualização                                                                    |
 | ------------- | ------------------------------------------------------------------------------------------- |
-| `api/src`     | Revisão estática concluída e achados implementados; falta validar com testes                   |
-| `api/tests`   | Pasta e script de testes não encontrados; criação e execução pendentes                     |
+| `backend/src`     | Revisão estática concluída e achados implementados; falta validar com testes                   |
+| `backend/tests`   | Pasta e script de testes não encontrados; criação e execução pendentes                     |
 | `web/src`     | Arquivos das telas identificados; revisão de estados de erro, acessibilidade e celular pendente |
 | `database`    | Migração identificada; revisão detalhada de restrições, índices e consistência pendente     |
 | `docs` e raiz | Este README atualizado; revisão de PDFs antigos, histórico Git e dependências pendente      |
 | Geral         | Teste operacional, privacidade, segredos, publicação e plano para o dia do evento pendentes |
 
-### Revisão estática da API (`api/src`) — 15/12/2026
+### Revisão estática da API (`backend/src`) — 15/12/2026
 
 Foram lidos os arquivos versionados de configuração, servidor, rotas, controllers, services e repositories. A migração foi consultada para conferir regras chamadas pela API. Na revisão estática não foram executados testes; depois dela, os achados abaixo foram implementados por solicitação do organizador. As rotas administrativas exigem JWT e papel `admin`; as rotas de portaria exigem JWT e papel `portaria`; as consultas SQL usam parâmetros; criação de usuários, pedidos, upgrades e decisões usam transações.
 
 #### Achados e melhorias implementados no código
 
-1. **Feito — erros de conexão ociosa do pool PostgreSQL.** [`api/src/config/db.js`](../api/src/config/db.js) registra o evento `error` sem imprimir segredos. A [documentação do node-postgres sobre eventos do pool](https://node-postgres.com/apis/pool#events) descreve o risco de processo encerrar sem listener.
+1. **Feito — erros de conexão ociosa do pool PostgreSQL.** [`backend/src/config/db.js`](../backend/src/config/db.js) registra o evento `error` sem imprimir segredos. A [documentação do node-postgres sobre eventos do pool](https://node-postgres.com/apis/pool#events) descreve o risco de processo encerrar sem listener.
 
-2. **Feito — rollback e descarte de conexão consistentes.** [`api/src/repositories/transacao.js`](../api/src/repositories/transacao.js) centraliza o ciclo das transações, preserva o erro original e descarta a conexão se não conseguir reverter; os repositories transacionais usam esse helper.
+2. **Feito — rollback e descarte de conexão consistentes.** [`backend/src/repositories/transacao.js`](../backend/src/repositories/transacao.js) centraliza o ciclo das transações, preserva o erro original e descarta a conexão se não conseguir reverter; os repositories transacionais usam esse helper.
 
-3. **Feito — reduzir enumeração de contas.** [`api/src/services/auth.service.js`](../api/src/services/auth.service.js) usa resposta genérica no cadastro e no reenvio; login só é liberado depois da confirmação de e-mail. O token é armazenado como hash e só pode ser usado uma vez.
+3. **Feito — reduzir enumeração de contas.** [`backend/src/services/auth.service.js`](../backend/src/services/auth.service.js) usa resposta genérica no cadastro e no reenvio; login só é liberado depois da confirmação de e-mail. O token é armazenado como hash e só pode ser usado uma vez.
 
 4. **Feito — minimização de dados pessoais.** As respostas de autenticação e fila de administração não retornam sexo ou data de nascimento desnecessariamente; a idade continua validada no banco.
 
 5. **Feito — fila de e-mails para upgrades.** A consulta de pendências inclui o ingresso original associado ao pedido de upgrade.
 
-6. **Feito — prontidão do banco.** [`api/src/server.js`](../api/src/server.js) mantém `/health` para o processo e adiciona `/ready`, que consulta o Neon e responde `503` se o banco estiver indisponível.
+6. **Feito — prontidão do banco.** [`backend/src/server.js`](../backend/src/server.js) mantém `/health` para o processo e adiciona `/ready`, que consulta o Neon e responde `503` se o banco estiver indisponível.
 
 #### Fora da revisão estática
 
-- Não há pasta `api/tests` nem script de testes nos `package.json`; regras de idade, vagas, concorrência, papéis, e-mail e check-in ainda precisam de testes automatizados e teste ponta a ponta.
+- Não há pasta `backend/tests` nem script de testes nos `package.json`; regras de idade, vagas, concorrência, papéis, e-mail e check-in ainda precisam de testes automatizados e teste ponta a ponta.
 - A migration `002_verificacao_email.sql` foi confirmada no Neon conectado nesta sessão: a coluna, a tabela e o índice existem, e não há usuários existentes sem a marca de verificação.
-- Não foram impressos valores de `.env`. Uma execução anterior da API teve falha de acesso ao Neon (`EACCES`); após reiniciar o processo, `/ready` respondeu HTTP 200. O envio inicialmente falhava por `ReferenceError: text is not defined`; corrigi o mapeamento em `api/src/config/email.js`. O SMTP aceitou a mensagem e o organizador confirmou o recebimento. Por solicitação, as contas de teste e a conta recém-cadastrada foram removidas, sem pedidos ou ingressos vinculados. A migration `003` está aplicada e o fluxo de recuperação já está disponível.
+- Não foram impressos valores de `.env`. Uma execução anterior da API teve falha de acesso ao Neon (`EACCES`); após reiniciar o processo, `/ready` respondeu HTTP 200. O envio inicialmente falhava por `ReferenceError: text is not defined`; corrigi o mapeamento em `backend/src/config/email.js`. O SMTP aceitou a mensagem e o organizador confirmou o recebimento. Por solicitação, as contas de teste e a conta recém-cadastrada foram removidas, sem pedidos ou ingressos vinculados. A migration `003` está aplicada e o fluxo de recuperação já está disponível.
 
 ## Documentos anteriores
 
@@ -335,7 +334,7 @@ dist/
 .env.local
 ```
 
-#### `api/package.json`
+#### `backend/package.json`
 
 ```json
 {
@@ -364,7 +363,7 @@ SUPABASE_URL=https://seu-projeto.supabase.co
 SUPABASE_ANON_KEY=sua-chave-publica
 ```
 
-#### `api/src/server.js`
+#### `backend/src/server.js`
 
 ```js
 import express from "express";
@@ -399,7 +398,7 @@ app.listen(3000, () => {
 });
 ```
 
-#### `api/src/config/db.js`
+#### `backend/src/config/db.js`
 
 ```js
 import pg from "pg";
@@ -411,7 +410,7 @@ export const db = new pg.Pool({
 });
 ```
 
-#### `api/src/middlewares/auth.js`
+#### `backend/src/middlewares/auth.js`
 
 ```js
 import { createClient } from "@supabase/supabase-js";
