@@ -156,6 +156,7 @@ VITE_API_URL=http://localhost:3000
 - [x] Repositório administrativo lista pedidos em análise e dados necessários para conferir o pagamento
 - [x] Repositório decide pedido em transação; aprovação gera códigos únicos e recusa guarda motivo
 - [x] Serviço valida decisão, exige motivo para recusa e rejeita pedidos fora de análise
+- [x] Controller de decisão usa o ID do administrador autenticado
 - [x] Serviço da fila administrativa criado
 - [x] Controller da fila administrativa criado
 - [x] Rota de listagem protegida por JWT e papel `admin` criada
