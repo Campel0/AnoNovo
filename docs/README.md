@@ -128,6 +128,7 @@ VITE_API_URL=http://localhost:3000
 - [x] Repositório SQL de usuários criado com consultas parametrizadas
 - [x] Serviço de autenticação implementado (CPF, senha com bcrypt e JWT de curta duração)
 - [x] Controller de cadastro e login criado
+- [x] Rotas de cadastro/login com limite de tentativas criadas (ainda não montadas no servidor)
 - [ ] Cadastro e login próprios
 - [ ] Organizar a API em camadas
 - [ ] Pedido, pagamento, painel admin, códigos e e-mail
