@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Checkin from './features/portaria/Checkin.jsx';
+import ConfirmarEmail from './features/auth/ConfirmarEmail.jsx';
 import CriarPedido from './features/pedidos/CriarPedido.jsx';
 import MeusPedidos from './features/pedidos/MeusPedidos.jsx';
 import PedidosAdmin from './features/admin/PedidosAdmin.jsx';
@@ -21,7 +22,16 @@ const formatarPreco = new Intl.NumberFormat('pt-BR', {
   currency: 'BRL',
 });
 
+function obterTokenVerificacaoDaUrl() {
+  const hash = window.location.hash.slice(1);
+  return new URLSearchParams(hash).get('verificar-email');
+}
+
 export default function App() {
+  const [tokenVerificacao, setTokenVerificacao] = useState(
+    obterTokenVerificacaoDaUrl,
+  );
+  const [avisoLogin, setAvisoLogin] = useState('');
   const [autenticado, setAutenticado] = useState(
     () => Boolean(obterToken()),
   );
@@ -31,6 +41,16 @@ export default function App() {
     () => Boolean(obterToken()),
   );
   const [erro, setErro] = useState('');
+
+  useEffect(() => {
+    if (!tokenVerificacao || !window.location.hash) return;
+
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${window.location.search}`,
+    );
+  }, [tokenVerificacao]);
 
   useEffect(() => {
     if (!autenticado) {
@@ -108,8 +128,32 @@ export default function App() {
     setAutenticado(false);
   }
 
+  function concluirVerificacao(mensagem) {
+    limparSessao();
+    setUsuario(null);
+    setPrecos([]);
+    setAutenticado(false);
+    setTokenVerificacao(null);
+    setAvisoLogin(mensagem);
+  }
+
+  if (tokenVerificacao) {
+    return (
+      <ConfirmarEmail
+        token={tokenVerificacao}
+        onConcluido={concluirVerificacao}
+        onCancelar={() => setTokenVerificacao(null)}
+      />
+    );
+  }
+
   if (!autenticado) {
-    return <Login onAutenticado={concluirLogin} />;
+    return (
+      <Login
+        onAutenticado={concluirLogin}
+        avisoInicial={avisoLogin}
+      />
+    );
   }
 
   if (carregando) {

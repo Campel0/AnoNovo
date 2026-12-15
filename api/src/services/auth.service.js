@@ -1,10 +1,18 @@
 import bcrypt from 'bcryptjs';
+import { createHash, randomBytes } from 'node:crypto';
 import { SignJWT } from 'jose';
 import { z } from 'zod';
 import {
   buscarCredenciaisPorEmail,
-  criarUsuario,
+  buscarUsuarioParaVerificacao,
+  confirmarEmailPorToken,
+  criarUsuarioComVerificacao,
+  renovarTokenVerificacao,
 } from '../repositories/usuarios.repository.js';
+import { enviarVerificacaoEmail } from './email-verificacao.service.js';
+
+const MENSAGEM_VERIFICACAO =
+  'Se os dados permitirem concluir a operação, enviaremos instruções ao e-mail informado. Se você já tem conta, tente entrar.';
 
 function criarErro(status, mensagem, detalhes) {
   const erro = new Error(mensagem);
@@ -132,12 +140,29 @@ function usuarioPublico(usuario) {
   return {
     id: usuario.id,
     nome: usuario.nome,
-    sexo: usuario.sexo,
-    data_nascimento: usuario.data_nascimento,
     email: usuario.email,
     papel: usuario.papel,
-    criado_em: usuario.criado_em,
   };
+}
+
+function criarHashToken(token) {
+  return createHash('sha256').update(token).digest('hex');
+}
+
+function gerarTokenVerificacao() {
+  return randomBytes(32).toString('hex');
+}
+
+async function tentarEnviarVerificacao(usuario, token) {
+  try {
+    await enviarVerificacaoEmail({
+      nome: usuario.nome,
+      email: usuario.email,
+      token,
+    });
+  } catch {
+    console.error('Falha no envio do e-mail de verificação.');
+  }
 }
 
 function detalhesValidacao(erro) {
@@ -158,7 +183,8 @@ export async function cadastrar(dados) {
     );
   }
 
-  const chave = obterChaveJwt();
+  obterChaveJwt();
+
   const {
     nome,
     sexo,
@@ -169,30 +195,79 @@ export async function cadastrar(dados) {
   } = validacao.data;
 
   const senhaHash = await bcrypt.hash(senha, 12);
+  const token = gerarTokenVerificacao();
 
   let usuario;
 
   try {
-    usuario = await criarUsuario({
+    usuario = await criarUsuarioComVerificacao({
       nome,
       sexo,
       cpf,
       dataNascimento,
       email,
       senhaHash,
+      tokenHash: criarHashToken(token),
     });
   } catch (erro) {
     if (erro.code === '23505') {
-      throw criarErro(409, 'E-mail ou CPF já cadastrado.');
+      return { mensagem: MENSAGEM_VERIFICACAO };
     }
 
     throw erro;
   }
 
-  return {
-    token: await gerarToken(usuario, chave),
-    usuario: usuarioPublico(usuario),
-  };
+  await tentarEnviarVerificacao(usuario, token);
+
+  return { mensagem: MENSAGEM_VERIFICACAO };
+}
+
+export async function reenviarVerificacao(dados) {
+  const validacao = z.object({
+    email: z.string().trim().email().transform((valor) => valor.toLowerCase()),
+  }).safeParse(dados);
+
+  if (!validacao.success) {
+    return { mensagem: MENSAGEM_VERIFICACAO };
+  }
+
+  const usuario = await buscarUsuarioParaVerificacao(validacao.data.email);
+
+  if (!usuario || usuario.email_verificado_em) {
+    return { mensagem: MENSAGEM_VERIFICACAO };
+  }
+
+  const token = gerarTokenVerificacao();
+  const renovado = await renovarTokenVerificacao(
+    usuario.id,
+    criarHashToken(token),
+  );
+
+  if (renovado) {
+    await tentarEnviarVerificacao(usuario, token);
+  }
+
+  return { mensagem: MENSAGEM_VERIFICACAO };
+}
+
+export async function verificarEmail(dados) {
+  const validacao = z.object({
+    token: z.string().regex(/^[a-f0-9]{64}$/i),
+  }).safeParse(dados);
+
+  if (!validacao.success) {
+    throw criarErro(400, 'O link de confirmação é inválido ou expirou.');
+  }
+
+  const confirmado = await confirmarEmailPorToken(
+    criarHashToken(validacao.data.token.toLowerCase()),
+  );
+
+  if (!confirmado) {
+    throw criarErro(400, 'O link de confirmação é inválido ou expirou.');
+  }
+
+  return { mensagem: 'E-mail confirmado. Agora entre na sua conta.' };
 }
 
 export async function entrar(dados) {
@@ -206,13 +281,23 @@ export async function entrar(dados) {
     );
   }
 
-  const chave = obterChaveJwt();
   const { email, senha } = validacao.data;
   const usuario = await buscarCredenciaisPorEmail(email);
 
   if (!usuario || !(await bcrypt.compare(senha, usuario.senha_hash))) {
     throw criarErro(401, 'E-mail ou senha inválidos.');
   }
+
+  if (!usuario.email_verificado_em) {
+    const erro = criarErro(
+      403,
+      'Confirme seu e-mail antes de entrar. Você pode solicitar um novo link.',
+    );
+    erro.codigo = 'EMAIL_NAO_VERIFICADO';
+    throw erro;
+  }
+
+  const chave = obterChaveJwt();
 
   return {
     token: await gerarToken(usuario, chave),

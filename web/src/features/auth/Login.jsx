@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { api, salvarSessao } from '../../lib/api.js';
 
 const SEXOS = [
@@ -8,7 +8,10 @@ const SEXOS = [
   { valor: 'nao_informado', rotulo: 'Prefiro não informar' },
 ];
 
-export default function Login({ onAutenticado = () => window.location.reload() }) {
+export default function Login({
+  onAutenticado = () => window.location.reload(),
+  avisoInicial = '',
+}) {
   const [modo, setModo] = useState('login');
   const [nome, setNome] = useState('');
   const [sexo, setSexo] = useState('nao_informado');
@@ -16,14 +19,22 @@ export default function Login({ onAutenticado = () => window.location.reload() }
   const [dataNascimento, setDataNascimento] = useState('');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
-  const [aviso, setAviso] = useState('');
+  const [erro, setErro] = useState('');
+  const [aviso, setAviso] = useState(avisoInicial);
+  const [mostrarReenvio, setMostrarReenvio] = useState(false);
   const [carregando, setCarregando] = useState(false);
 
   const cadastro = modo === 'cadastro';
 
+  useEffect(() => {
+    setAviso(avisoInicial);
+  }, [avisoInicial]);
+
   async function enviarFormulario(evento) {
     evento.preventDefault();
+    setErro('');
     setAviso('');
+    setMostrarReenvio(false);
     setCarregando(true);
 
     try {
@@ -37,14 +48,42 @@ export default function Login({ onAutenticado = () => window.location.reload() }
         body: JSON.stringify(dados),
       });
 
+      if (cadastro) {
+        setModo('login');
+        setSenha('');
+        setAviso(resposta.mensagem);
+        return;
+      }
+
       salvarSessao(resposta.token);
       onAutenticado(resposta.usuario);
-    } catch (erro) {
-      const mensagens = erro.detalhes
+    } catch (falha) {
+      const mensagens = falha.detalhes
         ?.map((detalhe) => detalhe.mensagem)
         .filter(Boolean);
 
-      setAviso(mensagens?.length ? mensagens.join(' ') : erro.message);
+      setErro(mensagens?.length ? mensagens.join(' ') : falha.message);
+      setMostrarReenvio(falha.codigo === 'EMAIL_NAO_VERIFICADO');
+    } finally {
+      setCarregando(false);
+    }
+  }
+
+  async function reenviarVerificacao() {
+    setErro('');
+    setAviso('');
+    setCarregando(true);
+
+    try {
+      const resposta = await api('/auth/verificacao/reenviar', {
+        method: 'POST',
+        body: JSON.stringify({ email }),
+      });
+
+      setAviso(resposta.mensagem);
+      setMostrarReenvio(false);
+    } catch (falha) {
+      setErro(falha.message);
     } finally {
       setCarregando(false);
     }
@@ -52,7 +91,9 @@ export default function Login({ onAutenticado = () => window.location.reload() }
 
   function alternarModo() {
     setModo(cadastro ? 'login' : 'cadastro');
+    setErro('');
     setAviso('');
+    setMostrarReenvio(false);
   }
 
   return (
@@ -169,10 +210,27 @@ export default function Login({ onAutenticado = () => window.location.reload() }
               : 'Entrar'}
         </button>
 
-        {aviso && (
+        {erro && (
           <p role="alert" className="text-sm text-red-700">
+            {erro}
+          </p>
+        )}
+
+        {aviso && (
+          <p role="status" className="text-sm text-green-700">
             {aviso}
           </p>
+        )}
+
+        {mostrarReenvio && !cadastro && (
+          <button
+            type="button"
+            onClick={reenviarVerificacao}
+            disabled={carregando}
+            className="text-sm underline disabled:opacity-60"
+          >
+            Reenviar instruções de confirmação
+          </button>
         )}
 
         <button

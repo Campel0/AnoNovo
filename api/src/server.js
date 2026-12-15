@@ -23,6 +23,15 @@ app.get('/health', (_req, res) => {
   res.json({ ok: true });
 });
 
+app.get('/ready', async (_req, res) => {
+  try {
+    await db.query('select 1');
+    return res.status(200).json({ ok: true });
+  } catch {
+    return res.status(503).json({ ok: false });
+  }
+});
+
 app.use('/auth', authRoutes);
 app.use('/pedidos', pedidosRoutes);
 app.use('/ingressos', ingressosRoutes);
@@ -55,6 +64,10 @@ app.use((erro, _req, res, _next) => {
   }
 
   const resposta = { erro: erro.message || 'Requisição inválida.' };
+
+  if (typeof erro.codigo === 'string') {
+    resposta.codigo = erro.codigo;
+  }
 
   if (Array.isArray(erro.detalhes)) {
     resposta.detalhes = erro.detalhes;

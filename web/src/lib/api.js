@@ -48,6 +48,7 @@ export async function api(caminho, opcoes = {}) {
   if (!resposta.ok) {
     const erro = new Error(dados?.erro || 'Não foi possível concluir a solicitação.');
     erro.status = resposta.status;
+    erro.codigo = dados?.codigo;
     erro.detalhes = dados?.detalhes;
     throw erro;
   }

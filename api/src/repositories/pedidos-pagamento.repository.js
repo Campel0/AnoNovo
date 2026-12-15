@@ -1,15 +1,15 @@
 import { db } from '../config/db.js';
+import { criarGerenciadorTransacao } from './transacao.js';
 
 export async function informarPagamentoDoComprador({
   pedidoId,
   compradorId,
 }) {
   const conexao = await db.connect();
-  let transacaoAberta = false;
+  const transacao = criarGerenciadorTransacao(conexao);
 
   try {
-    await conexao.query('begin');
-    transacaoAberta = true;
+    await transacao.iniciar();
 
     const resultadoPedido = await conexao.query(
       `select
@@ -26,14 +26,12 @@ export async function informarPagamentoDoComprador({
     const pedido = resultadoPedido.rows[0];
 
     if (!pedido) {
-      await conexao.query('commit');
-      transacaoAberta = false;
+      await transacao.confirmar();
       return null;
     }
 
     if (pedido.status !== 'AGUARDANDO_PAGAMENTO') {
-      await conexao.query('commit');
-      transacaoAberta = false;
+      await transacao.confirmar();
 
       return {
         id: pedido.id,
@@ -51,8 +49,7 @@ export async function informarPagamentoDoComprador({
         [pedidoId],
       );
 
-      await conexao.query('commit');
-      transacaoAberta = false;
+      await transacao.confirmar();
 
       return {
         ...resultadoExpiracao.rows[0],
@@ -69,17 +66,13 @@ export async function informarPagamentoDoComprador({
       [pedidoId],
     );
 
-    await conexao.query('commit');
-    transacaoAberta = false;
+    await transacao.confirmar();
 
     return resultadoAtualizacao.rows[0];
   } catch (erro) {
-    if (transacaoAberta) {
-      await conexao.query('rollback');
-    }
-
+    await transacao.reverter();
     throw erro;
   } finally {
-    conexao.release();
+    transacao.liberar();
   }
 }

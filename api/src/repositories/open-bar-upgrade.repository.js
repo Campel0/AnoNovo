@@ -1,4 +1,5 @@
 import { db } from '../config/db.js';
+import { criarGerenciadorTransacao } from './transacao.js';
 
 function criarErro(status, mensagem) {
   const erro = new Error(mensagem);
@@ -12,11 +13,10 @@ export async function criarUpgradeOpenBar({
   versaoPolitica,
 }) {
   const conexao = await db.connect();
-  let transacaoAberta = false;
+  const transacao = criarGerenciadorTransacao(conexao);
 
   try {
-    await conexao.query('begin');
-    transacaoAberta = true;
+    await transacao.iniciar();
 
     const resultadoConfiguracao = await conexao.query(
       `select
@@ -106,8 +106,7 @@ export async function criarUpgradeOpenBar({
       ],
     );
 
-    await conexao.query('commit');
-    transacaoAberta = false;
+    await transacao.confirmar();
 
     return {
       pedido: resultadoUpgrade.rows[0],
@@ -117,9 +116,7 @@ export async function criarUpgradeOpenBar({
       },
     };
   } catch (erro) {
-    if (transacaoAberta) {
-      await conexao.query('rollback');
-    }
+    await transacao.reverter();
 
     if (erro.code === '23505') {
       throw criarErro(409, 'Já existe um upgrade ativo para este ingresso.');
@@ -127,6 +124,6 @@ export async function criarUpgradeOpenBar({
 
     throw erro;
   } finally {
-    conexao.release();
+    transacao.liberar();
   }
 }

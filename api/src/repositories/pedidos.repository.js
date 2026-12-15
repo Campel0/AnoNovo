@@ -1,4 +1,5 @@
 import { db } from '../config/db.js';
+import { criarGerenciadorTransacao } from './transacao.js';
 
 function criarErro(status, mensagem) {
   const erro = new Error(mensagem);
@@ -22,11 +23,10 @@ export async function criarPedido({
   versaoPolitica,
 }) {
   const conexao = await db.connect();
-  let transacaoAberta = false;
+  const transacao = criarGerenciadorTransacao(conexao);
 
   try {
-    await conexao.query('begin');
-    transacaoAberta = true;
+    await transacao.iniciar();
 
     const resultadoConfiguracao = await conexao.query(
       `select
@@ -150,8 +150,7 @@ export async function criarPedido({
       );
     }
 
-    await conexao.query('commit');
-    transacaoAberta = false;
+    await transacao.confirmar();
 
     return {
       pedido,
@@ -161,13 +160,7 @@ export async function criarPedido({
       },
     };
   } catch (erro) {
-    if (transacaoAberta) {
-      try {
-        await conexao.query('rollback');
-      } catch {
-        // Preserva o erro que causou a falha da transação.
-      }
-    }
+    await transacao.reverter();
 
     if (erro.code === '23514') {
       throw criarErro(
@@ -178,6 +171,6 @@ export async function criarPedido({
 
     throw erro;
   } finally {
-    conexao.release();
+    transacao.liberar();
   }
 }

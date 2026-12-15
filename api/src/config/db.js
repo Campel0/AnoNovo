@@ -9,3 +9,9 @@ export const db = new pg.Pool({
   connectionTimeoutMillis: 10000,
   idleTimeoutMillis: 30000,
 });
+
+db.on('error', (erro) => {
+  console.error('Erro em cliente PostgreSQL ocioso.', {
+    codigo: erro.code || 'SEM_CODIGO',
+  });
+});

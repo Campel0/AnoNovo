@@ -1,5 +1,6 @@
 import { randomInt } from 'node:crypto';
 import { db } from '../config/db.js';
+import { criarGerenciadorTransacao } from './transacao.js';
 
 const CARACTERES_CODIGO = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 
@@ -51,8 +52,12 @@ async function atribuirCodigo(conexao, ingressoId, usadosNestaTransacao) {
       await conexao.query('release savepoint codigo_ingresso');
       return;
     } catch (erro) {
-      await conexao.query('rollback to savepoint codigo_ingresso');
-      await conexao.query('release savepoint codigo_ingresso');
+      try {
+        await conexao.query('rollback to savepoint codigo_ingresso');
+        await conexao.query('release savepoint codigo_ingresso');
+      } catch {
+        throw erro;
+      }
 
       if (erro.code === '23505') {
         continue;
@@ -72,11 +77,10 @@ export async function decidirPedido({
   motivo,
 }) {
   const conexao = await db.connect();
-  let transacaoAberta = false;
+  const transacao = criarGerenciadorTransacao(conexao);
 
   try {
-    await conexao.query('begin');
-    transacaoAberta = true;
+    await transacao.iniciar();
 
     const resultadoConfiguracao = await conexao.query(
       `select id
@@ -100,14 +104,12 @@ export async function decidirPedido({
     const pedido = resultadoPedido.rows[0];
 
     if (!pedido) {
-      await conexao.query('commit');
-      transacaoAberta = false;
+      await transacao.confirmar();
       return null;
     }
 
     if (pedido.status !== 'EM_ANALISE') {
-      await conexao.query('commit');
-      transacaoAberta = false;
+      await transacao.confirmar();
       return { id: pedido.id, status: pedido.status };
     }
 
@@ -164,8 +166,7 @@ export async function decidirPedido({
         [pedidoId, adminId],
       );
 
-      await conexao.query('commit');
-      transacaoAberta = false;
+      await transacao.confirmar();
       return resultadoDecisao.rows[0];
     }
 
@@ -180,13 +181,10 @@ export async function decidirPedido({
       [pedidoId, adminId, motivo],
     );
 
-    await conexao.query('commit');
-    transacaoAberta = false;
+    await transacao.confirmar();
     return resultadoDecisao.rows[0];
   } catch (erro) {
-    if (transacaoAberta) {
-      await conexao.query('rollback');
-    }
+    await transacao.reverter();
 
     if (erro.code === '23514') {
       throw criarErro(
@@ -197,6 +195,6 @@ export async function decidirPedido({
 
     throw erro;
   } finally {
-    conexao.release();
+    transacao.liberar();
   }
 }

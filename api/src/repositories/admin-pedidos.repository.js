@@ -16,7 +16,6 @@ export async function listarPedidosEmAnalise() {
            json_build_object(
              'id', i.id,
              'nome', i.nome,
-             'dataNascimento', i.data_nascimento,
              'openBar', i.open_bar,
              'precoCobrado', i.preco_cobrado
            )

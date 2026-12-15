@@ -22,7 +22,9 @@ export async function listarPedidosSemEmailEnviado() {
        ) as ingressos
      from public.pedidos as p
      join public.usuarios as u on u.id = p.comprador_id
-     left join public.ingressos as i on i.pedido_id = p.id
+     left join public.ingressos as i
+       on i.pedido_id = p.id
+       or i.id = p.upgrade_ingresso_id
      where p.status = 'APROVADO'
        and p.email_enviado_em is null
      group by p.id, u.id
