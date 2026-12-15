@@ -137,7 +137,7 @@ VITE_API_URL=http://localhost:3000
 - [x] Serviço da fila de e-mails pendentes criado
 - [x] Controller da fila de e-mails pendentes criado
 - [x] Rota `GET /admin/pedidos/emails-pendentes` protegida por JWT e papel `admin`
-- [ ] Exibir e permitir reenvio da fila no painel admin
+- [x] Painel admin exibe e-mails pendentes e oferece reenvio; falha após aprovação é informada
 - [x] Repositório SQL de usuários criado com consultas parametrizadas
 - [x] Serviço de autenticação implementado (CPF, senha com bcrypt e JWT de curta duração)
 - [x] Controller de cadastro e login criado

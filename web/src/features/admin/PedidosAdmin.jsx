@@ -14,23 +14,31 @@ function formatarData(data) {
 
 export default function PedidosAdmin() {
   const [pedidos, setPedidos] = useState([]);
+  const [emailsPendentes, setEmailsPendentes] = useState([]);
   const [motivos, setMotivos] = useState({});
   const [carregando, setCarregando] = useState(true);
   const [enviandoId, setEnviandoId] = useState(null);
   const [erro, setErro] = useState('');
+  const [aviso, setAviso] = useState('');
   const [atualizacao, setAtualizacao] = useState(0);
 
   useEffect(() => {
     let ativo = true;
 
-    async function carregarPedidos() {
+    async function carregarPainel() {
       setCarregando(true);
       setErro('');
 
       try {
-        const resultado = await api('/admin/pedidos');
+        const [filaAnalise, filaEmail] = await Promise.all([
+          api('/admin/pedidos'),
+          api('/admin/pedidos/emails-pendentes'),
+        ]);
 
-        if (ativo) setPedidos(resultado);
+        if (ativo) {
+          setPedidos(filaAnalise);
+          setEmailsPendentes(filaEmail);
+        }
       } catch (falha) {
         if (ativo) setErro(falha.message);
       } finally {
@@ -38,7 +46,7 @@ export default function PedidosAdmin() {
       }
     }
 
-    carregarPedidos();
+    carregarPainel();
 
     return () => {
       ativo = false;
@@ -55,15 +63,22 @@ export default function PedidosAdmin() {
 
     setEnviandoId(pedidoId);
     setErro('');
+    setAviso('');
 
     try {
-      await api(`/admin/pedidos/${pedidoId}/decisao`, {
+      const resposta = await api(`/admin/pedidos/${pedidoId}/decisao`, {
         method: 'POST',
         body: JSON.stringify({
           decisao,
           ...(decisao === 'recusar' ? { motivo } : {}),
         }),
       });
+
+      if (decisao === 'aprovar' && !resposta.pedido.emailEnviado) {
+        setAviso(
+          'Pedido aprovado, mas o e-mail falhou. Ele aparece na fila de reenvio.',
+        );
+      }
 
       setAtualizacao((valor) => valor + 1);
     } catch (falha) {
@@ -73,8 +88,27 @@ export default function PedidosAdmin() {
     }
   }
 
+  async function reenviarEmail(pedidoId) {
+    setEnviandoId(pedidoId);
+    setErro('');
+    setAviso('');
+
+    try {
+      await api(`/admin/pedidos/${pedidoId}/reenviar-email`, {
+        method: 'POST',
+      });
+
+      setAviso('E-mail dos ingressos reenviado.');
+      setAtualizacao((valor) => valor + 1);
+    } catch (falha) {
+      setErro(falha.message);
+    } finally {
+      setEnviandoId(null);
+    }
+  }
+
   return (
-    <section className="mt-10 space-y-4 border-t pt-6">
+    <section className="mt-10 space-y-6 border-t pt-6">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-xl font-semibold">Administração de pedidos</h2>
         <button
@@ -87,12 +121,7 @@ export default function PedidosAdmin() {
         </button>
       </div>
 
-      <p className="text-sm">
-        Confira o pagamento no extrato antes de aprovar. A decisão não é
-        automática.
-      </p>
-
-      {carregando && <p>Carregando pedidos em análise...</p>}
+      {carregando && <p>Carregando dados administrativos...</p>}
 
       {erro && (
         <p role="alert" className="text-red-700">
@@ -100,17 +129,29 @@ export default function PedidosAdmin() {
         </p>
       )}
 
-      {!carregando && !erro && pedidos.length === 0 && (
-        <p>Não há pedidos aguardando conferência.</p>
+      {aviso && (
+        <p role="status" className="text-green-700">
+          {aviso}
+        </p>
       )}
 
-      <div className="space-y-4">
+      <section className="space-y-4">
+        <h3 className="text-lg font-semibold">Pagamentos em análise</h3>
+        <p className="text-sm">
+          Confira o pagamento no extrato antes de aprovar. A decisão não é
+          automática.
+        </p>
+
+        {!carregando && !erro && pedidos.length === 0 && (
+          <p>Não há pedidos aguardando conferência.</p>
+        )}
+
         {pedidos.map((pedido) => (
           <article key={pedido.id} className="space-y-3 rounded border p-4">
             <header>
-              <h3 className="font-semibold">
+              <h4 className="font-semibold">
                 Pedido {pedido.id.slice(0, 8)}
-              </h3>
+              </h4>
               <p>
                 Comprador: {pedido.comprador_nome} ({pedido.comprador_email})
               </p>
@@ -175,7 +216,42 @@ export default function PedidosAdmin() {
             </div>
           </article>
         ))}
-      </div>
+      </section>
+
+      <section className="space-y-4">
+        <h3 className="text-lg font-semibold">E-mails pendentes</h3>
+
+        {!carregando && !erro && emailsPendentes.length === 0 && (
+          <p>Não há e-mails de ingresso pendentes.</p>
+        )}
+
+        {emailsPendentes.map((pedido) => (
+          <article key={pedido.id} className="space-y-3 rounded border p-4">
+            <div>
+              <h4 className="font-semibold">
+                Pedido aprovado {pedido.id.slice(0, 8)}
+              </h4>
+              <p>
+                Comprador: {pedido.comprador_nome} ({pedido.comprador_email})
+              </p>
+              <p>
+                Aprovado em: {formatarData(pedido.decidido_em)}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => reenviarEmail(pedido.id)}
+              disabled={enviandoId === pedido.id}
+              className="rounded bg-black px-4 py-2 text-white disabled:opacity-60"
+            >
+              {enviandoId === pedido.id
+                ? 'Enviando...'
+                : 'Reenviar e-mail'}
+            </button>
+          </article>
+        ))}
+      </section>
     </section>
   );
 }
