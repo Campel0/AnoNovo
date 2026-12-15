@@ -90,7 +90,7 @@ export async function decidirPedido({
     }
 
     const resultadoPedido = await conexao.query(
-      `select id, status
+      `select id, status, upgrade_ingresso_id
        from public.pedidos
        where id = $1
        for update`,
@@ -112,27 +112,45 @@ export async function decidirPedido({
     }
 
     if (decisao === 'APROVAR') {
-      const resultadoIngressos = await conexao.query(
-        `select id
-         from public.ingressos
-         where pedido_id = $1
-         order by id
-         for update`,
-        [pedidoId],
-      );
-
-      if (resultadoIngressos.rowCount === 0) {
-        throw new Error('O pedido em análise não possui ingressos.');
-      }
-
-      const usadosNestaTransacao = new Set();
-
-      for (const ingresso of resultadoIngressos.rows) {
-        await atribuirCodigo(
-          conexao,
-          ingresso.id,
-          usadosNestaTransacao,
+      if (pedido.upgrade_ingresso_id) {
+        const resultadoUpgrade = await conexao.query(
+          `update public.ingressos
+           set open_bar = true
+           where id = $1
+             and open_bar = false
+           returning id`,
+          [pedido.upgrade_ingresso_id],
         );
+
+        if (resultadoUpgrade.rowCount !== 1) {
+          throw criarErro(
+            409,
+            'O ingresso não está mais disponível para upgrade.',
+          );
+        }
+      } else {
+        const resultadoIngressos = await conexao.query(
+          `select id
+           from public.ingressos
+           where pedido_id = $1
+           order by id
+           for update`,
+          [pedidoId],
+        );
+
+        if (resultadoIngressos.rowCount === 0) {
+          throw new Error('O pedido em análise não possui ingressos.');
+        }
+
+        const usadosNestaTransacao = new Set();
+
+        for (const ingresso of resultadoIngressos.rows) {
+          await atribuirCodigo(
+            conexao,
+            ingresso.id,
+            usadosNestaTransacao,
+          );
+        }
       }
 
       const resultadoDecisao = await conexao.query(
@@ -168,6 +186,13 @@ export async function decidirPedido({
   } catch (erro) {
     if (transacaoAberta) {
       await conexao.query('rollback');
+    }
+
+    if (erro.code === '23514') {
+      throw criarErro(
+        409,
+        'O ingresso não atende às regras de idade para open bar.',
+      );
     }
 
     throw erro;

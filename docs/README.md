@@ -150,7 +150,8 @@ VITE_API_URL=http://localhost:3000
 - [x] Controller usa comprador autenticado e ID do ingresso da rota
 - [x] Rota autenticada `POST /ingressos/:id/open-bar` criada com limite de tentativas
 - [x] Montar rota de upgrade no servidor
-- [ ] Ajustar aprovação/listagem e criar interface do upgrade de open bar
+- [x] Aprovar upgrade ativa open bar no ingresso original e preserva o código existente
+- [ ] Ajustar listagens e criar interface do upgrade de open bar
 - [x] Repositório SQL de usuários criado com consultas parametrizadas
 - [x] Serviço de autenticação implementado (CPF, senha com bcrypt e JWT de curta duração)
 - [x] Controller de cadastro e login criado
