@@ -79,6 +79,15 @@ export async function criarUpgradeOpenBar({
       );
     }
 
+    await conexao.query(
+      `update public.pedidos
+       set status = 'EXPIRADO'
+       where upgrade_ingresso_id = $1
+         and status = 'AGUARDANDO_PAGAMENTO'
+         and expira_em <= now()`,
+      [ingresso.id],
+    );
+
     const resultadoUpgrade = await conexao.query(
       `insert into public.pedidos (
          comprador_id,

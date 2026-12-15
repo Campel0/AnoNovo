@@ -147,6 +147,7 @@ VITE_API_URL=http://localhost:3000
 - [x] Tela de portaria consulta códigos e permite registrar uma única entrada
 - [x] Direcionar usuários com papel `portaria` à tela de check-in
 - [x] Repositório inicia upgrade de open bar com preço Neon, prazo, titularidade, idade e Pix verificados em transação
+- [x] Upgrade vencido é marcado como expirado antes de liberar nova solicitação para o mesmo ingresso
 - [x] Serviço de upgrade valida o ingresso e exige aceite explícito da política
 - [x] Controller usa comprador autenticado e ID do ingresso da rota
 - [x] Rota autenticada `POST /ingressos/:id/open-bar` criada com limite de tentativas
