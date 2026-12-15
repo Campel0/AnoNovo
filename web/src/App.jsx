@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Checkin from './features/portaria/Checkin.jsx';
 import CriarPedido from './features/pedidos/CriarPedido.jsx';
 import MeusPedidos from './features/pedidos/MeusPedidos.jsx';
 import PedidosAdmin from './features/admin/PedidosAdmin.jsx';
@@ -113,6 +114,10 @@ export default function App() {
 
   if (carregando) {
     return <main className="p-4">Carregando sua conta...</main>;
+  }
+
+  if (usuario?.papel === 'portaria') {
+    return <Checkin onSair={sair} />;
   }
 
   return (

@@ -144,7 +144,7 @@ VITE_API_URL=http://localhost:3000
 - [x] Rotas de consulta e baixa restritas ao papel `portaria`, com limite de tentativas
 - [x] Montar `/portaria` no servidor
 - [x] Tela de portaria consulta códigos e permite registrar uma única entrada
-- [ ] Conectar a tela ao papel `portaria` no front-end
+- [x] Direcionar usuários com papel `portaria` à tela de check-in
 - [x] Repositório SQL de usuários criado com consultas parametrizadas
 - [x] Serviço de autenticação implementado (CPF, senha com bcrypt e JWT de curta duração)
 - [x] Controller de cadastro e login criado
