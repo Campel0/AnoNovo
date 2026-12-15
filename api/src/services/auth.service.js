@@ -160,8 +160,13 @@ async function tentarEnviarVerificacao(usuario, token) {
       email: usuario.email,
       token,
     });
-  } catch {
-    console.error('Falha no envio do e-mail de verificação.');
+  } catch (erro) {
+    console.error('Falha no envio do e-mail de verificação.', {
+      codigo: typeof erro?.code === 'string' ? erro.code : 'DESCONHECIDO',
+      respostaSmtp: Number.isInteger(erro?.responseCode)
+        ? erro.responseCode
+        : null,
+    });
   }
 }
 
