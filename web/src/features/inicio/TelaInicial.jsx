@@ -67,7 +67,15 @@ export default function TelaInicial({
           </article>
           <article>
             <span>Suporte</span>
-            <strong>A confirmar</strong>
+            <strong>Wellington Campelo</strong>
+            <a
+              className="event-map-link"
+              href="https://wa.me/5561991567924"
+              target="_blank"
+              rel="noreferrer"
+            >
+              WhatsApp: (61) 99156-7924
+            </a>
           </article>
         </div>
       </section>
