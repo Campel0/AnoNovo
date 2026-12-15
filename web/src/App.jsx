@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import CriarPedido from './features/pedidos/CriarPedido.jsx';
 import MeusPedidos from './features/pedidos/MeusPedidos.jsx';
+import PedidosAdmin from './features/admin/PedidosAdmin.jsx';
 import Login from './features/auth/Login.jsx';
 import {
   api,
@@ -159,6 +160,8 @@ export default function App() {
 
       <CriarPedido precos={precos} />
       <MeusPedidos />
+
+      {usuario?.papel === 'admin' && <PedidosAdmin />}
     </main>
   );
 }
