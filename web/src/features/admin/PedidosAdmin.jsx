@@ -201,6 +201,13 @@ export default function PedidosAdmin() {
               ))}
             </ul>
 
+            {pedido.ingressos.length === 0 && (
+              <p role="alert" className="notice-error">
+                Este pedido está sem ingressos associados e não pode ser
+                aprovado. Confira o pagamento antes de decidir o que fazer.
+              </p>
+            )}
+
             <label className="flex flex-col gap-1">
               Motivo da recusa
               <textarea
@@ -221,7 +228,7 @@ export default function PedidosAdmin() {
               <button
                 type="button"
                 onClick={() => decidir(pedido.id, 'aprovar')}
-                disabled={enviandoId === pedido.id}
+                disabled={enviandoId === pedido.id || pedido.ingressos.length === 0}
                 className="rounded bg-green-700 px-4 py-2 text-white disabled:opacity-60"
               >
                 {enviandoId === pedido.id

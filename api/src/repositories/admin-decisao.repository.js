@@ -141,7 +141,10 @@ export async function decidirPedido({
         );
 
         if (resultadoIngressos.rowCount === 0) {
-          throw new Error('O pedido em análise não possui ingressos.');
+          throw criarErro(
+            409,
+            'Este pedido não possui ingressos associados e não pode ser aprovado.',
+          );
         }
 
         const usadosNestaTransacao = new Set();
