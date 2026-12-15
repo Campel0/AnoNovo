@@ -25,6 +25,7 @@ function formatarData(data) {
 export default function MeusPedidos() {
   const [pedidos, setPedidos] = useState([]);
   const [carregando, setCarregando] = useState(true);
+  const [enviandoId, setEnviandoId] = useState(null);
   const [erro, setErro] = useState('');
   const [atualizacao, setAtualizacao] = useState(0);
 
@@ -52,6 +53,23 @@ export default function MeusPedidos() {
       ativo = false;
     };
   }, [atualizacao]);
+
+  async function avisarPagamento(pedidoId) {
+    setEnviandoId(pedidoId);
+    setErro('');
+
+    try {
+      await api(`/pedidos/${pedidoId}/pagamento`, {
+        method: 'POST',
+      });
+
+      setAtualizacao((valor) => valor + 1);
+    } catch (falha) {
+      setErro(falha.message);
+    } finally {
+      setEnviandoId(null);
+    }
+  }
 
   return (
     <section className="mt-8 space-y-4">
@@ -92,17 +110,37 @@ export default function MeusPedidos() {
             </header>
 
             <p>
-              Total: <strong>{formatarPreco.format(Number(pedido.valor_total))}</strong>
+              Total:{' '}
+              <strong>
+                {formatarPreco.format(Number(pedido.valor_total))}
+              </strong>
             </p>
             <p className="text-sm">
               Criado em: {formatarData(pedido.criado_em)}
             </p>
 
             {pedido.status === 'AGUARDANDO_PAGAMENTO' && (
-              <div className="space-y-1 rounded bg-gray-50 p-3">
-                <p>O pagamento deve ser feito até {formatarData(pedido.expira_em)}.</p>
+              <div className="space-y-2 rounded bg-gray-50 p-3">
+                <p>
+                  O pagamento deve ser feito até{' '}
+                  {formatarData(pedido.expira_em)}.
+                </p>
                 <p>Recebedor: {pedido.recebedor_pix}</p>
                 <p className="break-all font-mono">{pedido.chave_pix}</p>
+                <p className="text-sm">
+                  Avise somente depois de realizar a transferência. O aviso não
+                  aprova o pedido; o pagamento será conferido manualmente.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => avisarPagamento(pedido.id)}
+                  disabled={enviandoId === pedido.id}
+                  className="rounded bg-black px-4 py-2 text-white disabled:opacity-60"
+                >
+                  {enviandoId === pedido.id
+                    ? 'Enviando aviso...'
+                    : 'Já fiz o Pix'}
+                </button>
               </div>
             )}
 

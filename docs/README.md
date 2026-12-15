@@ -151,7 +151,7 @@ VITE_API_URL=http://localhost:3000
 - [x] Serviço valida o pedido e só retorna sucesso quando o estado fica em análise
 - [x] Controller recebe o pedido pelo parâmetro e usa o comprador autenticado
 - [x] Rota `POST /pedidos/:id/pagamento` criada com autenticação e limite de tentativas
-- [ ] Adicionar ação na interface para informar pagamento
+- [x] Comprador pode avisar que fez o Pix; a interface atualiza a situação para análise manual
 - [ ] Organizar a API em camadas
 - [ ] Pedido, pagamento, painel admin, códigos e e-mail
 - [ ] Portaria, open bar pós-compra, testes, publicação
