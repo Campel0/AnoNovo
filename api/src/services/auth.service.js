@@ -161,11 +161,30 @@ async function tentarEnviarVerificacao(usuario, token) {
       token,
     });
   } catch (erro) {
+    let mensagem = typeof erro?.message === 'string'
+      ? erro.message
+      : 'Erro sem mensagem textual.';
+
+    for (const dadoSensivel of [
+      usuario.email,
+      process.env.SMTP_USER,
+      process.env.SMTP_PASS,
+    ]) {
+      if (dadoSensivel) mensagem = mensagem.replaceAll(dadoSensivel, '[oculto]');
+    }
+
+    mensagem = mensagem
+      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[e-mail oculto]')
+      .replace(/\b[a-f0-9]{64}\b/gi, '[token oculto]')
+      .slice(0, 300);
+
     console.error('Falha no envio do e-mail de verificação.', {
+      tipo: typeof erro?.name === 'string' ? erro.name : typeof erro,
       codigo: typeof erro?.code === 'string' ? erro.code : 'DESCONHECIDO',
       respostaSmtp: Number.isInteger(erro?.responseCode)
         ? erro.responseCode
         : null,
+      mensagem,
     });
   }
 }
