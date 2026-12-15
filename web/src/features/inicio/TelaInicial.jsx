@@ -34,7 +34,7 @@ export default function TelaInicial({
 
       <section className="public-hero" aria-labelledby="inicio-titulo">
         <div className="public-hero-copy">
-          <span className="auth-kicker">31 DE DEZEMBRO · 2026</span>
+          <span className="auth-kicker">31 DE DEZEMBRO · A PARTIR DAS 20H</span>
           <h1 id="inicio-titulo">A sua virada começa aqui.</h1>
           <p>
             Celebre a chegada do novo ano com a gente. Escolha seu ingresso,
@@ -50,8 +50,20 @@ export default function TelaInicial({
             <strong>31 de dezembro de 2026</strong>
           </article>
           <article>
+            <span>Horário</span>
+            <strong>20h</strong>
+          </article>
+          <article>
             <span>Local</span>
-            <strong>A confirmar</strong>
+            <strong>SHA – Conjunto 4, Chácara 74 (Arniqueiras)</strong>
+            <a
+              className="event-map-link"
+              href="https://www.google.com/maps/search/?api=1&query=SHA%20Conjunto%204%20Ch%C3%A1cara%2074%20Arniqueiras"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Abrir endereço no mapa
+            </a>
           </article>
           <article>
             <span>Suporte</span>

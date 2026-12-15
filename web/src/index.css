@@ -404,6 +404,15 @@ button:not(:disabled) {
 .event-details strong {
   color: #fff;
   font-size: 0.98rem;
+  overflow-wrap: anywhere;
+}
+
+.event-map-link {
+  width: fit-content;
+  color: #efeaff;
+  font-size: 0.83rem;
+  font-weight: 650;
+  text-underline-offset: 3px;
 }
 
 .public-prices {

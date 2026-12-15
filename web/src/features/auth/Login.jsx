@@ -112,7 +112,7 @@ export default function Login({
   return (
     <main className="auth-page">
       <section className="auth-intro" aria-labelledby="marca-titulo">
-        <span className="auth-kicker">31 DE DEZEMBRO · 2026</span>
+        <span className="auth-kicker">31 DE DEZEMBRO · 2026 · 20H</span>
         <h1 id="marca-titulo">Uma virada para lembrar.</h1>
         <p>
           Garanta sua entrada para celebrar a chegada do novo ano. Depois de
