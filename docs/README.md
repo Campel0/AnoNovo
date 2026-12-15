@@ -79,7 +79,8 @@ AnoNovo/
 | POST /auth/cadastro, POST /auth/login                                                       | Público   |
 | POST /auth/verificar-email, POST /auth/verificacao/reenviar                                  | Público   |
 | POST /auth/senha/recuperar, POST /auth/senha/redefinir                                      | Público   |
-| GET /me, GET /precos                                                                        | Logado    |
+| GET /precos                                                                                 | Público   |
+| GET /me                                                                                     | Logado    |
 | POST /pedidos, GET /pedidos/meus, POST /pedidos/:id/pagamento                               | Convidado |
 | POST /ingressos/:id/open-bar                                                                | Convidado |
 | GET /admin/pedidos, POST /admin/pedidos/:id/decisao, POST /admin/pedidos/:id/reenviar-email | Admin     |
@@ -123,6 +124,7 @@ VITE_API_URL=http://localhost:3000
 
 ## Situação atual do projeto
 
+- **Navegação do comprador:** a entrada pública agora começa na tela principal com preços e informações do evento; o fluxo autenticado foi dividido em “Início”, “Comprar ingresso” e “Meus pedidos”. A tela de pedidos continua carregando a lista da conta autenticada. O endereço e o contato de suporte aguardam definição pelo organizador.
 - **UX/UI — primeira etapa:** adicionados tokens visuais, estilos de foco acessíveis, preferência por movimento reduzido, tela de acesso responsiva e hierarquia visual para o painel de compra e preços. As outras áreas serão refinadas em etapas seguintes.
 - **Portaria:** a tela distingue a entrada registrada na consulta atual (mensagem verde) de um ingresso que já constava como utilizado antes da consulta (mensagem vermelha). A baixa confirmada às 12:24:05 de 15/12/2026 foi preservada; a mensagem anterior estava incorreta apenas na interface.
 - **Compra de ingressos:** toda opção representa entrada; open bar é apenas adicional (combo por R$ 35 ou upgrade por R$ 25). Após a aprovação da entrada, “Meus pedidos” permite solicitar o open bar como pedido separado e mostra o preço configurado. A API rejeita compra avulsa de open bar, e as telas de compra, portaria, pedidos, administração e e-mail identificam explicitamente a entrada incluída.
@@ -144,6 +146,7 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 ### Implementação registrada no código
 
 - [x] Base visual responsiva para acesso e painel do comprador, com foco visível e suporte à preferência por movimento reduzido
+- [x] Separar tela inicial pública, compra de ingressos e visualização dos pedidos; endpoint de preços público sem dados pessoais
 - [x] Check-in distingue entrada recém-registrada de ingresso previamente utilizado
 - [x] Compra sempre inclui entrada; open bar é adicional e não pode ser vendido como ingresso avulso
 

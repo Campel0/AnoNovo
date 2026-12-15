@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import Checkin from './features/portaria/Checkin.jsx';
 import ConfirmarEmail from './features/auth/ConfirmarEmail.jsx';
 import RedefinirSenha from './features/auth/RedefinirSenha.jsx';
+import TelaInicial from './features/inicio/TelaInicial.jsx';
 import CriarPedido from './features/pedidos/CriarPedido.jsx';
 import MeusPedidos from './features/pedidos/MeusPedidos.jsx';
 import PedidosAdmin from './features/admin/PedidosAdmin.jsx';
@@ -11,17 +12,6 @@ import {
   limparSessao,
   obterToken,
 } from './lib/api.js';
-
-const NOMES_PRECOS = {
-  entrada: 'Entrada',
-  open_bar: 'Adicional de open bar após a compra da entrada',
-  combo: 'Entrada + open bar',
-};
-
-const formatarPreco = new Intl.NumberFormat('pt-BR', {
-  style: 'currency',
-  currency: 'BRL',
-});
 
 function obterTokenVerificacaoDaUrl() {
   const hash = window.location.hash.slice(1);
@@ -46,10 +36,14 @@ export default function App() {
   );
   const [usuario, setUsuario] = useState(null);
   const [precos, setPrecos] = useState([]);
+  const [carregandoPrecos, setCarregandoPrecos] = useState(true);
+  const [erroPrecos, setErroPrecos] = useState('');
   const [carregando, setCarregando] = useState(
     () => Boolean(obterToken()),
   );
   const [erro, setErro] = useState('');
+  const [tela, setTela] = useState('inicio');
+  const [destinoAposLogin, setDestinoAposLogin] = useState('inicio');
 
   useEffect(() => {
     if (!tokenVerificacao || !window.location.hash) return;
@@ -72,9 +66,28 @@ export default function App() {
   }, [tokenRedefinicao]);
 
   useEffect(() => {
+    let ativo = true;
+
+    async function carregarPrecos() {
+      try {
+        const dados = await api('/precos');
+        if (ativo) setPrecos(dados);
+      } catch (falha) {
+        if (ativo) setErroPrecos(falha.message);
+      } finally {
+        if (ativo) setCarregandoPrecos(false);
+      }
+    }
+
+    carregarPrecos();
+    return () => {
+      ativo = false;
+    };
+  }, []);
+
+  useEffect(() => {
     if (!autenticado) {
       setUsuario(null);
-      setPrecos([]);
       setCarregando(false);
       return;
     }
@@ -87,7 +100,6 @@ export default function App() {
 
       try {
         const dadosUsuario = await api('/me');
-
         if (ativo) setUsuario(dadosUsuario);
       } catch (falha) {
         if (!ativo) return;
@@ -105,27 +117,7 @@ export default function App() {
       }
     }
 
-    async function carregarPrecos() {
-      try {
-        const dadosPrecos = await api('/precos');
-
-        if (ativo) setPrecos(dadosPrecos);
-      } catch (falha) {
-        if (!ativo) return;
-
-        if (falha.status === 401) {
-          limparSessao();
-          setAutenticado(false);
-          setUsuario(null);
-          return;
-        }
-
-        setErro(falha.message);
-      }
-    }
-
     carregarConta();
-    carregarPrecos();
 
     return () => {
       ativo = false;
@@ -137,32 +129,33 @@ export default function App() {
     setErro('');
     setCarregando(false);
     setAutenticado(true);
+    setTela(destinoAposLogin);
   }
 
   function sair() {
     limparSessao();
     setUsuario(null);
-    setPrecos([]);
     setErro('');
     setAutenticado(false);
+    setTela('inicio');
   }
 
   function concluirVerificacao(mensagem) {
     limparSessao();
     setUsuario(null);
-    setPrecos([]);
     setAutenticado(false);
     setTokenVerificacao(null);
     setAvisoLogin(mensagem);
+    setTela('login');
   }
 
   function concluirRedefinicao(mensagem) {
     limparSessao();
     setUsuario(null);
-    setPrecos([]);
     setAutenticado(false);
     setTokenRedefinicao(null);
     setAvisoLogin(mensagem);
+    setTela('login');
   }
 
   if (tokenRedefinicao) {
@@ -186,10 +179,29 @@ export default function App() {
   }
 
   if (!autenticado) {
+    if (tela !== 'login') {
+      return (
+        <TelaInicial
+          precos={precos}
+          carregandoPrecos={carregandoPrecos}
+          erroPrecos={erroPrecos}
+          onEntrar={() => {
+            setDestinoAposLogin('inicio');
+            setTela('login');
+          }}
+          onComprar={() => {
+            setDestinoAposLogin('compra');
+            setTela('login');
+          }}
+        />
+      );
+    }
+
     return (
       <Login
         onAutenticado={concluirLogin}
         avisoInicial={avisoLogin}
+        onCancelar={() => setTela('inicio')}
       />
     );
   }
@@ -201,6 +213,15 @@ export default function App() {
   if (usuario?.papel === 'portaria') {
     return <Checkin onSair={sair} />;
   }
+
+  const secoes = [
+    { id: 'inicio', rotulo: 'Início' },
+    { id: 'compra', rotulo: 'Comprar ingresso' },
+    { id: 'pedidos', rotulo: 'Meus pedidos' },
+    ...(usuario?.papel === 'admin'
+      ? [{ id: 'administracao', rotulo: 'Administração' }]
+      : []),
+  ];
 
   return (
     <main className="dashboard-shell">
@@ -214,45 +235,49 @@ export default function App() {
           </p>
         </div>
 
-        <button onClick={sair} className="underline">
+        <button type="button" onClick={sair} className="underline">
           Sair
         </button>
       </header>
 
-      <section className="dashboard-panel">
-        <div className="mb-4">
-          <h2 className="text-xl font-semibold">Preços</h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Todos os ingressos dão acesso à festa. O open bar é um adicional.
-          </p>
-        </div>
+      <nav className="screen-nav" aria-label="Navegação principal">
+        {secoes.map(({ id, rotulo }) => (
+          <button
+            key={id}
+            type="button"
+            className={tela === id ? 'screen-nav-item active' : 'screen-nav-item'}
+            aria-current={tela === id ? 'page' : undefined}
+            onClick={() => setTela(id)}
+          >
+            {rotulo}
+          </button>
+        ))}
+      </nav>
 
-        {erro && (
-          <p role="alert" className="mb-3 text-red-700">
-            {erro}
-          </p>
-        )}
+      {erro && <p role="alert" className="notice-error">{erro}</p>}
 
-        {precos.length === 0 ? (
-          <p>Os preços não estão disponíveis no momento.</p>
-        ) : (
-          <ul className="price-grid">
-            {precos.map((preco) => (
-              <li key={preco.item} className="price-card">
-                <span>{NOMES_PRECOS[preco.item] || preco.item}</span>
-                <strong>{formatarPreco.format(Number(preco.valor))}</strong>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <CriarPedido precos={precos} />
-      <MeusPedidos
-        precoOpenBar={precos.find(({ item }) => item === 'open_bar')?.valor}
-      />
-
-      {usuario?.papel === 'admin' && <PedidosAdmin />}
+      {tela === 'inicio' && (
+        <TelaInicial
+          precos={precos}
+          carregandoPrecos={carregandoPrecos}
+          erroPrecos={erroPrecos}
+          autenticado
+          mostrarCabecalho={false}
+          onEntrar={() => setTela('inicio')}
+          onComprar={() => setTela('compra')}
+        />
+      )}
+      {tela === 'compra' && (
+        <CriarPedido precos={precos} />
+      )}
+      {tela === 'pedidos' && (
+        <MeusPedidos
+          precoOpenBar={precos.find(({ item }) => item === 'open_bar')?.valor}
+        />
+      )}
+      {tela === 'administracao' && usuario?.papel === 'admin' && (
+        <PedidosAdmin />
+      )}
     </main>
   );
 }

@@ -42,7 +42,7 @@ app.use('/ingressos', ingressosRoutes);
 app.use('/admin/pedidos', adminPedidosRoutes);
 app.use('/portaria', portariaRoutes);
 
-app.get('/precos', exigirLogin, async (_req, res) => {
+app.get('/precos', async (_req, res) => {
   const resultado = await db.query(
     'select item, valor from precos order by item',
   );

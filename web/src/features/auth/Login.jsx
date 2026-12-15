@@ -11,6 +11,7 @@ const SEXOS = [
 export default function Login({
   onAutenticado = () => window.location.reload(),
   avisoInicial = '',
+  onCancelar,
 }) {
   const [modo, setModo] = useState('login');
   const [nome, setNome] = useState('');
@@ -302,6 +303,16 @@ export default function Login({
             ? 'Já tem uma conta? Entrar'
             : 'Ainda não tem conta? Criar conta'}
         </button>
+
+        {onCancelar && (
+          <button
+            type="button"
+            onClick={onCancelar}
+            className="text-sm underline"
+          >
+            Voltar às informações do evento
+          </button>
+        )}
       </form>
     </main>
   );
