@@ -2,6 +2,9 @@ import { z } from 'zod';
 import {
   decidirPedido as gravarDecisao,
 } from '../repositories/admin-decisao.repository.js';
+import {
+  enviarIngressosAprovados,
+} from './email-ingressos.service.js';
 
 function criarErro(status, mensagem, detalhes) {
   const erro = new Error(mensagem);
@@ -71,5 +74,21 @@ export async function decidirPedido({
     );
   }
 
-  return pedido;
+  if (decisao === 'recusar') {
+    return pedido;
+  }
+
+  let emailEnviado = false;
+
+  try {
+    await enviarIngressosAprovados(pedido.id);
+    emailEnviado = true;
+  } catch {
+    console.error(`Falha no envio do e-mail do pedido ${pedido.id}.`);
+  }
+
+  return {
+    ...pedido,
+    emailEnviado,
+  };
 }

@@ -129,7 +129,8 @@ VITE_API_URL=http://localhost:3000
 - [x] Transporte SMTP do Gmail configurado para ler credenciais do ambiente sem registrar segredos
 - [x] Repositório busca destinatário e códigos apenas de pedidos aprovados e registra data de envio
 - [x] Serviço monta e envia e-mail com códigos, escapando valores no HTML
-- [ ] Integrar envio à aprovação e criar rota admin para reenvio
+- [x] Aprovação tenta enviar o e-mail; falha de SMTP não desfaz a decisão
+- [ ] Mostrar falha no painel e criar rota admin para reenvio
 - [x] Repositório SQL de usuários criado com consultas parametrizadas
 - [x] Serviço de autenticação implementado (CPF, senha com bcrypt e JWT de curta duração)
 - [x] Controller de cadastro e login criado
