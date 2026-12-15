@@ -3,6 +3,7 @@ import express from 'express';
 import helmet from 'helmet';
 import { db } from './config/db.js';
 import { exigirLogin } from './middlewares/auth.js';
+import adminPedidosRoutes from './routes/admin-pedidos.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import pedidosRoutes from './routes/pedidos.routes.js';
 
@@ -22,6 +23,7 @@ app.get('/health', (_req, res) => {
 
 app.use('/auth', authRoutes);
 app.use('/pedidos', pedidosRoutes);
+app.use('/admin/pedidos', adminPedidosRoutes);
 
 app.get('/precos', exigirLogin, async (_req, res) => {
   const resultado = await db.query(

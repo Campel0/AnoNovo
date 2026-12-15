@@ -157,7 +157,8 @@ VITE_API_URL=http://localhost:3000
 - [x] Serviço da fila administrativa criado
 - [x] Controller da fila administrativa criado
 - [x] Rota de listagem protegida por JWT e papel `admin` criada
-- [ ] Montar rota admin no servidor e criar painel para decisão manual
+- [x] Montar rota admin no servidor
+- [ ] Criar painel para decisão manual de pedidos
 - [ ] Organizar a API em camadas
 - [ ] Pedido, pagamento, painel admin, códigos e e-mail
 - [ ] Portaria, open bar pós-compra, testes, publicação
