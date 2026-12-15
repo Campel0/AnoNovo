@@ -124,7 +124,7 @@ VITE_API_URL=http://localhost:3000
 ## Situação atual do projeto
 
 - **Portaria:** a tela distingue a entrada registrada na consulta atual (mensagem verde) de um ingresso que já constava como utilizado antes da consulta (mensagem vermelha). A baixa confirmada às 12:24:05 de 15/12/2026 foi preservada; a mensagem anterior estava incorreta apenas na interface.
-- **Compra de ingressos:** toda opção representa entrada; open bar é apenas adicional (combo por R$ 35 ou upgrade por R$ 25). A API rejeita compra avulsa de open bar, e as telas de compra, portaria, pedidos, administração e e-mail identificam explicitamente a entrada incluída.
+- **Compra de ingressos:** toda opção representa entrada; open bar é apenas adicional (combo por R$ 35 ou upgrade por R$ 25). Após a aprovação da entrada, “Meus pedidos” permite solicitar o open bar como pedido separado e mostra o preço configurado. A API rejeita compra avulsa de open bar, e as telas de compra, portaria, pedidos, administração e e-mail identificam explicitamente a entrada incluída.
 
 O código-fonte dos fluxos principais está implementado. Isso não confirma, por si só, que os serviços externos estejam operacionais nem que a aplicação esteja publicada.
 

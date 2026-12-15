@@ -30,7 +30,7 @@ function formatarData(data) {
   return new Date(data).toLocaleString('pt-BR');
 }
 
-export default function MeusPedidos() {
+export default function MeusPedidos({ precoOpenBar }) {
   const [pedidos, setPedidos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [enviandoId, setEnviandoId] = useState(null);
@@ -191,6 +191,7 @@ export default function MeusPedidos() {
                     !temUpgradeAtivo(ingresso.id) && (
                       <UpgradeOpenBar
                         ingresso={ingresso}
+                        preco={precoOpenBar}
                         onCriado={() =>
                           setAtualizacao((valor) => valor + 1)
                         }

@@ -7,7 +7,7 @@ const formatarPreco = new Intl.NumberFormat('pt-BR', {
   currency: 'BRL',
 });
 
-export default function UpgradeOpenBar({ ingresso, onCriado }) {
+export default function UpgradeOpenBar({ ingresso, preco, onCriado }) {
   const [aberto, setAberto] = useState(false);
   const [aceitePolitica, setAceitePolitica] = useState(false);
   const [carregando, setCarregando] = useState(false);
@@ -65,13 +65,24 @@ export default function UpgradeOpenBar({ ingresso, onCriado }) {
   return (
     <div className="mt-3">
       {!aberto ? (
-        <button
-          type="button"
-          onClick={() => setAberto(true)}
-          className="rounded border px-3 py-2"
-        >
-          Adicionar open bar
-        </button>
+        <div className="space-y-2">
+          <p className="text-sm">
+            A entrada deste ingresso já foi comprada. Você pode adicionar o
+            open bar por{' '}
+            {Number.isFinite(Number(preco))
+              ? formatarPreco.format(Number(preco))
+              : 'o preço atual'}
+            . O adicional depende do prazo de venda e da idade mínima de 18 anos
+            na data da festa.
+          </p>
+          <button
+            type="button"
+            onClick={() => setAberto(true)}
+            className="rounded border px-3 py-2"
+          >
+            Adicionar open bar
+          </button>
+        </div>
       ) : (
         <form onSubmit={solicitarUpgrade} className="space-y-3 rounded border p-3">
           <label className="flex items-start gap-2">

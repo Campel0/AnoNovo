@@ -187,7 +187,14 @@ export default function CriarPedido({ precos = [] }) {
               </select>
             </label>
             <p className="text-sm">
-              Todos os ingressos incluem entrada. O open bar é um adicional.
+              Todos os ingressos incluem entrada. Se preferir, depois que o
+              pagamento da entrada for aprovado, você poderá adicionar o open
+              bar em “Meus pedidos”, por{' '}
+              {valores.open_bar
+                ? formatarPreco.format(valores.open_bar)
+                : 'valor exibido em Meus pedidos'}
+              . O adicional depende de disponibilidade, prazo de venda e idade
+              mínima de 18 anos na data da festa.
             </p>
 
             {ingressos.length > 1 && (

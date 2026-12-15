@@ -14,7 +14,7 @@ import {
 
 const NOMES_PRECOS = {
   entrada: 'Entrada',
-  open_bar: 'Open bar',
+  open_bar: 'Adicional de open bar após a compra da entrada',
   combo: 'Entrada + open bar',
 };
 
@@ -246,7 +246,9 @@ export default function App() {
       </section>
 
       <CriarPedido precos={precos} />
-      <MeusPedidos />
+      <MeusPedidos
+        precoOpenBar={precos.find(({ item }) => item === 'open_bar')?.valor}
+      />
 
       {usuario?.papel === 'admin' && <PedidosAdmin />}
     </main>
