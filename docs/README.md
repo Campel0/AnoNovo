@@ -131,7 +131,8 @@ VITE_API_URL=http://localhost:3000
 - [x] Serviço monta e envia e-mail com códigos, escapando valores no HTML
 - [x] Aprovação tenta enviar o e-mail; falha de SMTP não desfaz a decisão
 - [x] Serviço permite reenvio manual apenas de pedidos aprovados
-- [ ] Criar controller e rota admin para reenvio e mostrar falhas no painel
+- [x] Controller de reenvio retorna o estado do envio sem expor erro SMTP
+- [ ] Criar rota admin para reenvio e mostrar falhas no painel
 - [x] Repositório SQL de usuários criado com consultas parametrizadas
 - [x] Serviço de autenticação implementado (CPF, senha com bcrypt e JWT de curta duração)
 - [x] Controller de cadastro e login criado
