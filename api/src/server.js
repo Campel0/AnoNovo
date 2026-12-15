@@ -5,6 +5,7 @@ import { db } from './config/db.js';
 import { exigirLogin } from './middlewares/auth.js';
 import adminPedidosRoutes from './routes/admin-pedidos.routes.js';
 import authRoutes from './routes/auth.routes.js';
+import ingressosRoutes from './routes/ingressos.routes.js';
 import pedidosRoutes from './routes/pedidos.routes.js';
 import portariaRoutes from './routes/portaria.routes.js';
 
@@ -24,6 +25,7 @@ app.get('/health', (_req, res) => {
 
 app.use('/auth', authRoutes);
 app.use('/pedidos', pedidosRoutes);
+app.use('/ingressos', ingressosRoutes);
 app.use('/admin/pedidos', adminPedidosRoutes);
 app.use('/portaria', portariaRoutes);
 
