@@ -142,6 +142,7 @@ VITE_API_URL=http://localhost:3000
 - [x] Rota `POST /pedidos` protegida por JWT, com limite de tentativas e montada no servidor
 - [x] Formulário de criação de pedido criado com até cinco ingressos, aceite da política e instruções Pix
 - [x] Integrar o formulário à tela autenticada e fornecer os preços carregados pela API
+- [x] Repositório de leitura lista somente pedidos do comprador, com códigos e dados Pix quando aplicável
 - [ ] Organizar a API em camadas
 - [ ] Pedido, pagamento, painel admin, códigos e e-mail
 - [ ] Portaria, open bar pós-compra, testes, publicação
