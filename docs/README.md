@@ -162,7 +162,8 @@ VITE_API_URL=http://localhost:3000
 - [x] Rota de listagem protegida por JWT e papel `admin` criada
 - [x] Rota admin montada no servidor
 - [x] Endpoints de decisão protegidos por JWT e papel `admin`, com limite de tentativas
-- [ ] Criar painel admin para conferir pagamentos e decidir pedidos
+- [x] Componente do painel lista pagamentos em análise e oferece aprovar ou recusar com motivo
+- [ ] Integrar painel à tela e exibi-lo somente a usuários admin
 - [ ] Organizar a API em camadas
 - [ ] Pedido, pagamento, painel admin, códigos e e-mail
 - [ ] Portaria, open bar pós-compra, testes, publicação
