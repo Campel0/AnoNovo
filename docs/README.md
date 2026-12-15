@@ -132,7 +132,8 @@ VITE_API_URL=http://localhost:3000
 - [x] Middleware JWT criado; usuário e papel são consultados no Neon
 - [x] Servidor da API configurado com Helmet, CORS restrito ao `WEB_URL`, limite no JSON e tratamento de erros
 - [x] Cliente HTTP do front-end preparado para enviar o JWT da API durante a sessão do navegador
-- [ ] Front-end ainda usa Supabase; cadastro e login próprios ainda não estão conectados à interface
+- [x] Formulário de cadastro/login da interface conectado a `/auth/cadastro` e `/auth/login`
+- [ ] Remover o estado de sessão Supabase de `web/src/App.jsx` e concluir a autenticação própria no front-end
 - [ ] Cadastro e login próprios
 - [ ] Organizar a API em camadas
 - [ ] Pedido, pagamento, painel admin, códigos e e-mail
