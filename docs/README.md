@@ -141,7 +141,7 @@ VITE_API_URL=http://localhost:3000
 - [x] Controller de pedidos usa a identidade obtida pelo JWT
 - [x] Rota `POST /pedidos` protegida por JWT, com limite de tentativas e montada no servidor
 - [x] Formulário de criação de pedido criado com até cinco ingressos, aceite da política e instruções Pix
-- [ ] Integrar o formulário à tela autenticada
+- [x] Integrar o formulário à tela autenticada e fornecer os preços carregados pela API
 - [ ] Organizar a API em camadas
 - [ ] Pedido, pagamento, painel admin, códigos e e-mail
 - [ ] Portaria, open bar pós-compra, testes, publicação

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import CriarPedido from './features/pedidos/CriarPedido.jsx';
 import Login from './features/auth/Login.jsx';
 import {
   api,
@@ -154,6 +155,8 @@ export default function App() {
           </ul>
         )}
       </section>
+
+      <CriarPedido precos={precos} />
     </main>
   );
 }
