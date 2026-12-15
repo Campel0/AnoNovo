@@ -119,7 +119,8 @@ VITE_API_URL=http://localhost:3000
 ## Situação atual
 
 - [x] `.gitignore` configurado para ignorar dependências, arquivos `.env` e saídas de build; repositório próprio do projeto
-- [x] API com conexão ao banco (Supabase): /health, /precos, /me
+- [x] API conectada ao Neon; `/precos` confirmou entrada, open bar e combo
+- [ ] Migrar autenticação da API e do front-end do Supabase para login próprio
 - [x] Tela de login por link (será substituída)
 - [x] Migração inicial do Neon versionada em `database/migrations/001_inicial.sql`
 - [x] Banco Neon criado e migração inicial aplicada
