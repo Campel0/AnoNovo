@@ -5,7 +5,9 @@ export const db = new pg.Pool({
   ssl: {
     rejectUnauthorized: true,
   },
-  max: 10,
+  // O pooler do Neon atende várias instâncias serverless; mantenha poucas
+  // conexões por instância para não esgotar o limite do banco.
+  max: 3,
   connectionTimeoutMillis: 10000,
   idleTimeoutMillis: 30000,
 });

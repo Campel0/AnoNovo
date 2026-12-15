@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { informarPagamento } from '../controllers/pedidos-pagamento.controller.js';
 import { criarPedido } from '../controllers/pedidos.controller.js';
 import {

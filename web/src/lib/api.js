@@ -1,4 +1,6 @@
-const URL_API = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+const URL_API = import.meta.env.PROD
+  ? ''
+  : import.meta.env.VITE_API_URL || 'http://localhost:3000';
 const CHAVE_TOKEN = 'ano_novo_token';
 
 export function obterToken() {

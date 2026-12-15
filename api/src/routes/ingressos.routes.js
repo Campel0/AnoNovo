@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { criarUpgrade } from '../controllers/open-bar-upgrade.controller.js';
 import { exigirLogin } from '../middlewares/auth.js';
 

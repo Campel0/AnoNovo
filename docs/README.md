@@ -104,7 +104,7 @@ AnoNovo/
 
 ## Variáveis de ambiente
 
-`api/.env`
+`api/.env` (use [`api/.env.example`](../api/.env.example) como modelo)
 
 ```
 PORT=3000
@@ -117,11 +117,21 @@ SMTP_USER=conta@gmail.com
 SMTP_PASS=senha-de-app
 ```
 
-`web/.env.local`
+`web/.env.local` (opcional, somente para desenvolvimento local)
 
 ```
 VITE_API_URL=http://localhost:3000
 ```
+
+## Publicação no Vercel
+
+O projeto usa um único projeto Vercel: o Express é publicado como Function e o build do Vite é gerado em `public/`, servido pela CDN no mesmo domínio. Em produção, o frontend usa a própria origem para chamar a API; não configure `VITE_API_URL` no Vercel. O Vite ainda pode ser iniciado localmente em `web/` e a API em `api/`, ou ambos pelos scripts `npm run dev:web` e `npm run dev:api` na raiz.
+
+Importe `Campel0/AnoNovo` no Vercel com o diretório raiz `./` e mantenha o preset Express. Antes do deploy de produção, configure no ambiente **Production** as variáveis `DATABASE_URL` (string pooled do Neon), `JWT_SECRET` (segredo aleatório forte), `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` e `SMTP_PASS`. Configure `WEB_URL` com o domínio de produção do projeto; se omitida, links de e-mail usam a URL de deploy fornecida pelo Vercel. Não cadastre segredos com prefixo `VITE_`, pois essas variáveis são incorporadas ao JavaScript público.
+
+O servidor não habilita CORS em produção, pois o site e a API compartilham a mesma origem. As respostas recebem cabeçalhos de segurança, o proxy confiável fica limitado a um salto e o pool PostgreSQL usa até três conexões por instância. O envio SMTP é aguardado antes da resposta da Function. Depois do primeiro deploy, confira `/health`, `/ready`, `/precos`, cadastro, confirmação de e-mail, login, pedido e fluxo de aprovação. Não considerar o serviço publicado até confirmar que `/ready` responde `200` e que o fluxo de e-mail funciona no domínio real.
+
+Os limitadores `express-rate-limit` atuais guardam contadores em memória por instância. Em serverless eles são uma proteção básica por instância, não um limite global compartilhado; antes de tráfego público significativo, configure limites no Vercel Firewall ou um armazenamento compartilhado para tentativas de autenticação.
 
 ## Situação atual do projeto
 
@@ -145,8 +155,9 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 - **Painel administrativo:** lista de ingressos aprovados mostra tipo (entrada, combo ou upgrade), valor final do comprovante, participante, código, estado de uso e nome/e-mail do comprador; CPF não é exposto. O resumo financeiro soma os pedidos aprovados, incluindo upgrades de open bar.
 - **Recuperação de senha:** fluxo implementado na API e na tela de login; a migration `003_recuperacao_senha.sql` está aplicada no Neon e foram confirmados a coluna `sessao_versao`, a tabela e o índice. Não há tokens de recuperação pendentes.
 - **Pagamento Pix:** chave, banco e recebedor foram configurados na linha de `public.configuracao` do Neon; a grafia do recebedor foi corrigida e verificada sem imprimir o nome ou a chave. Os três preços estão cadastrados e as vendas estão abertas. As telas agora exibem botão para copiar a chave Pix. Ainda falta confirmar a criação de um pedido na interface.
-- **Ainda não verificado operacionalmente:** execução ponta a ponta dos fluxos hospedados. A conta do organizador está como `admin`, sem pedidos ou ingressos de teste, e pode revisar pedidos reais.
-- **Pendente:** não há pasta `api/tests` nem script de testes nos `package.json`; a publicação da API e do site ainda não foi confirmada no repositório.
+- **Deploy Vercel preparado:** workspace npm e lockfile na raiz, API Express exportada como aplicação serverless, build Vite em `public/`, chamada da API same-origin em produção, CORS de desenvolvimento restrito ao localhost e cabeçalhos de segurança na configuração Vercel. `npm run build` concluiu com sucesso.
+- **Ainda não publicado:** a CLI Vercel está sem autenticação nesta máquina e o projeto ainda não foi vinculado; as variáveis de produção precisam ser cadastradas no painel antes de um deploy funcional. A publicação e os fluxos hospedados continuam pendentes.
+- **Pendente:** não há pasta `api/tests` nem script de testes nos `package.json`; o fluxo de produção ainda precisa ser verificado após configurar e publicar o projeto.
 - **Pendente de segurança:** confirmar a rotação/invalidação de qualquer segredo anteriormente exposto e configurar os segredos no ambiente de produção. Não reutilize credenciais expostas.
 
 ### Implementação registrada no código

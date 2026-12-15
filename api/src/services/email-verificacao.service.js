@@ -15,7 +15,12 @@ function escaparHtml(valor) {
 }
 
 export async function enviarVerificacaoEmail({ nome, email, token }) {
-  const urlWeb = new URL(process.env.WEB_URL || 'http://localhost:5173');
+  const urlWeb = new URL(
+    process.env.WEB_URL ||
+      (process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : 'http://localhost:5173'),
+  );
   urlWeb.hash = `verificar-email=${token}`;
   const link = urlWeb.toString();
 
