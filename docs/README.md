@@ -155,11 +155,12 @@ VITE_API_URL=http://localhost:3000
 - [x] Middleware de autorização por papel criado; papel vem do usuário carregado pelo JWT no Neon
 - [x] Repositório administrativo lista pedidos em análise e dados necessários para conferir o pagamento
 - [x] Repositório decide pedido em transação; aprovação gera códigos únicos e recusa guarda motivo
+- [x] Serviço valida decisão, exige motivo para recusa e rejeita pedidos fora de análise
 - [x] Serviço da fila administrativa criado
 - [x] Controller da fila administrativa criado
 - [x] Rota de listagem protegida por JWT e papel `admin` criada
 - [x] Montar rota admin no servidor
-- [ ] Validar decisão, adicionar endpoints de aprovação/recusa e criar o painel admin
+- [ ] Criar controller, endpoints protegidos de aprovação/recusa e painel admin
 - [ ] Organizar a API em camadas
 - [ ] Pedido, pagamento, painel admin, códigos e e-mail
 - [ ] Portaria, open bar pós-compra, testes, publicação
