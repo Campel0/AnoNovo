@@ -146,7 +146,7 @@ VITE_API_URL=http://localhost:3000
 - [x] Serviço de consulta dos pedidos criado
 - [x] Controller de consulta usa a identidade JWT do comprador
 - [x] Componente lista pedidos, status, dados de pagamento pendente e códigos liberados
-- [ ] Integrar a lista de pedidos à tela autenticada
+- [x] Integrar a lista de pedidos à tela autenticada
 - [ ] Organizar a API em camadas
 - [ ] Pedido, pagamento, painel admin, códigos e e-mail
 - [ ] Portaria, open bar pós-compra, testes, publicação
