@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { db } from './config/db.js';
 import { exigirLogin } from './middlewares/auth.js';
 import authRoutes from './routes/auth.routes.js';
+import pedidosRoutes from './routes/pedidos.routes.js';
 
 const app = express();
 const porta = Number(process.env.PORT) || 3000;
@@ -20,6 +21,7 @@ app.get('/health', (_req, res) => {
 });
 
 app.use('/auth', authRoutes);
+app.use('/pedidos', pedidosRoutes);
 
 app.get('/precos', exigirLogin, async (_req, res) => {
   const resultado = await db.query(

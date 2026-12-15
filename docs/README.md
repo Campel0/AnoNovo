@@ -139,8 +139,8 @@ VITE_API_URL=http://localhost:3000
 - [x] Repositório de pedidos grava pedido e ingressos em transação, calcula preços no Neon e reserva vagas com bloqueio da configuração
 - [x] Serviço de pedidos valida 1 a 5 ingressos, dados, aceite da política e idade para open bar
 - [x] Controller de pedidos usa a identidade obtida pelo JWT
-- [x] Rota `POST /pedidos` protegida por JWT e limite de tentativas criada
-- [ ] Montar `/pedidos` no servidor e criar formulário de pedido na interface
+- [x] Rota `POST /pedidos` protegida por JWT, com limite de tentativas e montada no servidor
+- [ ] Criar formulário de pedido na interface
 - [ ] Organizar a API em camadas
 - [ ] Pedido, pagamento, painel admin, códigos e e-mail
 - [ ] Portaria, open bar pós-compra, testes, publicação
