@@ -121,8 +121,8 @@ VITE_API_URL=http://localhost:3000
 - [x] `.gitignore` configurado para ignorar dependências, arquivos `.env` e saídas de build; repositório próprio do projeto
 - [x] API com conexão ao banco (Supabase): /health, /precos, /me
 - [x] Tela de login por link (será substituída)
-- [ ] Travou em "email rate limit exceeded" e na configuração de SMTP no Supabase
-- [ ] Criar o banco no Neon com o SQL abaixo
+- [x] Migração inicial do Neon preparada em `database/migrations/001_inicial.sql` (ainda não aplicada)
+- [ ] Criar o banco no Neon e aplicar a migração inicial
 - [ ] Cadastro e login próprios
 - [ ] Organizar a API em camadas
 - [ ] Pedido, pagamento, painel admin, códigos e e-mail
@@ -144,75 +144,15 @@ VITE_API_URL=http://localhost:3000
 
 Existem documentos de arquitetura, requisitos, banco e um resumo para os amigos. Eles ainda citam Supabase e link por e-mail. Onde divergirem, vale este README.
 
-## SQL alvo (Neon, banco novo e vazio)
+## Migração SQL inicial (Neon)
 
-`database/migrations/001_inicial.sql`
+A fonte de verdade do esquema é o arquivo completo `database/migrations/001_inicial.sql`. Ele deve ser executado uma única vez em um banco Neon novo e vazio; não o execute no banco Supabase nem em um banco que já tenha tabelas do aplicativo.
 
-```sql
-create type papel as enum ('convidado','admin','portaria');
-create type status_pedido as enum
-  ('AGUARDANDO_PAGAMENTO','EM_ANALISE','APROVADO','RECUSADO','EXPIRADO');
+A migração cria usuários, preços, configuração, pedidos e ingressos. Também registra os horários da festa, bloqueia open bar para menores de 18 anos na data do evento, exige o registro explícito da versão da política aceita, impede baixa inconsistente e mantém histórico de decisões e reembolsos. Os estados `CANCELADO` e `REEMBOLSADO` cobrem as exceções previstas na política.
 
-create table usuarios (
-  id uuid primary key default gen_random_uuid(),
-  nome text not null,
-  sexo text not null check (sexo in ('feminino','masculino','outro','nao_informado')),
-  cpf char(11) not null unique check (cpf ~ '^[0-9]{11}$'),
-  data_nascimento date not null,
-  email text not null unique check (email = lower(email)),
-  senha_hash text not null,
-  papel papel not null default 'convidado',
-  criado_em timestamptz not null default now()
-);
+O valor e a chave Pix começam como `NULL`, porque não devem ser inventados nem gravados como placeholders. Antes de abrir as vendas, o organizador precisa configurar ambos na linha única de `public.configuracao`; enquanto estiverem nulos, a API deve impedir a criação de pedidos.
 
-create table precos (
-  item text primary key check (item in ('entrada','open_bar','combo')),
-  valor numeric(8,2) not null check (valor > 0)
-);
-insert into precos values ('entrada',15), ('open_bar',25), ('combo',35);
-
-create table configuracao (
-  id boolean primary key default true check (id),
-  capacidade int not null,
-  vendas_ate timestamptz not null,
-  data_festa date not null,
-  recebedor_pix text not null,
-  chave_pix text not null
-);
-insert into configuracao values
-  (true, 150, '2026-12-30 23:59:59-03', '2026-12-31', 'NOME_DO_RECEBEDOR', 'CHAVE_PIX');
-
-create table pedidos (
-  id uuid primary key default gen_random_uuid(),
-  comprador_id uuid not null references usuarios(id),
-  valor_total numeric(8,2) not null default 0,
-  status status_pedido not null default 'AGUARDANDO_PAGAMENTO',
-  aceite_politica_em timestamptz not null default now(),
-  criado_em timestamptz not null default now(),
-  expira_em timestamptz not null default now() + interval '24 hours',
-  aprovado_em timestamptz,
-  aprovado_por uuid references usuarios(id),
-  email_enviado_em timestamptz
-);
-
-create table ingressos (
-  id uuid primary key default gen_random_uuid(),
-  pedido_id uuid not null references pedidos(id) on delete cascade,
-  nome text not null check (length(trim(nome)) > 1),
-  data_nascimento date not null,
-  open_bar boolean not null default false,
-  preco_cobrado numeric(8,2) not null,
-  codigo text unique,
-  usado_em timestamptz,
-  baixado_por uuid references usuarios(id)
-);
-
-alter table pedidos add column upgrade_ingresso_id uuid references ingressos(id) on delete cascade;
-create unique index um_upgrade_por_ingresso on pedidos (upgrade_ingresso_id)
-  where status in ('AGUARDANDO_PAGAMENTO','EM_ANALISE','APROVADO');
-create index on pedidos (comprador_id);
-create index on ingressos (pedido_id);
-```
+O banco reforça as restrições de cada linha, mas as regras entre vários ingressos precisam ser aplicadas pela API: 1 a 5 ingressos por pedido, limite de 150 pessoas com transação e `SELECT ... FOR UPDATE` na configuração, cálculo de preços pela tabela, transições de status autorizadas por papel e baixa em uma operação atômica. A migração não cria usuários admin: após o cadastro do organizador, o papel deve ser alterado diretamente no banco, nunca pelo cliente.
 
 ## Código atual
 
