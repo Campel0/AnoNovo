@@ -1,7 +1,10 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
-import { exigirLogin } from '../middlewares/auth.js';
 import { criarPedido } from '../controllers/pedidos.controller.js';
+import {
+  listarMeusPedidos,
+} from '../controllers/pedidos-consulta.controller.js';
+import { exigirLogin } from '../middlewares/auth.js';
 
 const router = Router();
 
@@ -18,6 +21,8 @@ const limitarCriacao = rateLimit({
 });
 
 router.use(exigirLogin);
+
+router.get('/meus', listarMeusPedidos);
 router.post('/', limitarCriacao, criarPedido);
 
 export default router;
