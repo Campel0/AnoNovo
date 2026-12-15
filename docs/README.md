@@ -144,6 +144,7 @@ VITE_API_URL=http://localhost:3000
 - [x] Integrar o formulário à tela autenticada e fornecer os preços carregados pela API
 - [x] Repositório de leitura lista somente pedidos do comprador, com códigos e dados Pix quando aplicável
 - [x] Serviço de consulta dos pedidos criado
+- [x] Controller de consulta usa a identidade JWT do comprador
 - [ ] Expor `GET /pedidos/meus` e mostrar pedidos e ingressos na interface
 - [ ] Organizar a API em camadas
 - [ ] Pedido, pagamento, painel admin, códigos e e-mail
