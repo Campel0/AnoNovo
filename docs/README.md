@@ -153,7 +153,7 @@ VITE_API_URL=http://localhost:3000
 - [x] Rota autenticada `POST /ingressos/:id/open-bar` criada com limite de tentativas
 - [x] Montar rota de upgrade no servidor
 - [x] Aprovar upgrade ativa open bar no ingresso original e preserva o código existente
-- [ ] Ajustar listagens e criar interface do upgrade de open bar
+- [x] Ajustar listagens e integrar interface do upgrade de open bar
 - [x] Repositório SQL de usuários criado com consultas parametrizadas
 - [x] Serviço de autenticação implementado (CPF, senha com bcrypt e JWT de curta duração)
 - [x] Controller de cadastro e login criado
@@ -167,6 +167,7 @@ VITE_API_URL=http://localhost:3000
 - [x] Tela autenticada mostra os preços consultados da API
 - [x] Repositório de pedidos grava pedido e ingressos em transação, calcula preços no Neon e reserva vagas com bloqueio da configuração
 - [x] Formulário de upgrade solicita aceite e exibe o valor e Pix retornados pela API
+- [x] Meus pedidos oferece upgrade só em ingresso aprovado sem open bar e sem solicitação ativa
 - [x] Serviço de pedidos valida 1 a 5 ingressos, dados, aceite da política e idade para open bar
 - [x] Controller de pedidos usa a identidade obtida pelo JWT
 - [x] Rotas `POST /pedidos` e `GET /pedidos/meus` protegidas por JWT e montadas no servidor

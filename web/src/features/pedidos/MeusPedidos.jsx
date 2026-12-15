@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../lib/api.js';
+import UpgradeOpenBar from './UpgradeOpenBar.jsx';
 
 const NOMES_STATUS = {
   AGUARDANDO_PAGAMENTO: 'Aguardando pagamento',
@@ -10,6 +11,12 @@ const NOMES_STATUS = {
   CANCELADO: 'Cancelado',
   REEMBOLSADO: 'Reembolsado',
 };
+
+const UPGRADE_ATIVO = new Set([
+  'AGUARDANDO_PAGAMENTO',
+  'EM_ANALISE',
+  'APROVADO',
+]);
 
 const formatarPreco = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
@@ -71,6 +78,14 @@ export default function MeusPedidos() {
     }
   }
 
+  function temUpgradeAtivo(ingressoId) {
+    return pedidos.some(
+      (pedido) =>
+        pedido.upgrade_ingresso_id === ingressoId &&
+        UPGRADE_ATIVO.has(pedido.status),
+    );
+  }
+
   return (
     <section className="mt-8 space-y-4">
       <div className="flex items-center justify-between gap-3">
@@ -102,7 +117,8 @@ export default function MeusPedidos() {
           <article key={pedido.id} className="space-y-3 rounded border p-4">
             <header className="flex flex-wrap justify-between gap-2">
               <h3 className="font-semibold">
-                Pedido {pedido.id.slice(0, 8)}
+                {pedido.upgrade_ingresso_id ? 'Upgrade' : 'Pedido'}{' '}
+                {pedido.id.slice(0, 8)}
               </h3>
               <strong>
                 {NOMES_STATUS[pedido.status] || pedido.status}
@@ -153,15 +169,28 @@ export default function MeusPedidos() {
                 <li key={ingresso.id} className="rounded border p-3">
                   <p>{ingresso.nome}</p>
                   <p>{ingresso.openBar ? 'Inclui open bar' : 'Entrada'}</p>
+
                   {ingresso.codigo && (
                     <p>
                       Código do ingresso:{' '}
                       <code className="font-bold">{ingresso.codigo}</code>
                     </p>
                   )}
+
                   {ingresso.usadoEm && (
                     <p className="text-sm">Entrada utilizada.</p>
                   )}
+
+                  {pedido.status === 'APROVADO' &&
+                    !ingresso.openBar &&
+                    !temUpgradeAtivo(ingresso.id) && (
+                      <UpgradeOpenBar
+                        ingresso={ingresso}
+                        onCriado={() =>
+                          setAtualizacao((valor) => valor + 1)
+                        }
+                      />
+                    )}
                 </li>
               ))}
             </ul>
