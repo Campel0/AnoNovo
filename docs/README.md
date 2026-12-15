@@ -17,13 +17,13 @@ Venda de ingressos da festa de 31/12/2026. Pix direto na chave do organizador, c
 Ambiente: Windows, Node 24, pasta `C:\Users\Welli\Desktop\AnoNovo`.
 Cronograma sugerido: testes em 19 e 20/12, vendas a partir de 21/12, até 30/12.
 
-## Decisão nova (ainda não implementada)
+## Arquitetura atual
 
-| Antes                          | Agora                                             |
-| ------------------------------ | ------------------------------------------------- |
-| Supabase (banco)               | Neon (PostgreSQL)                                 |
-| Supabase Auth, link por e-mail | Cadastro e login próprios na API (e-mail e senha) |
-| E-mail pelo Supabase           | Nodemailer com SMTP do Gmail (senha de app)       |
+| Área       | Implementação atual                                  |
+| ---------- | ---------------------------------------------------- |
+| Banco      | PostgreSQL no Neon                                   |
+| Autenticação | Cadastro e login próprios na API com e-mail e senha |
+| E-mail     | Nodemailer pela API usando SMTP configurado no ambiente |
 
 E-mail só é necessário para enviar o ingresso, depois que o admin aprova. Cadastro e login não dependem dele.
 Os exemplos de código da implementação anterior, mais abaixo, ainda mostram trechos do Supabase e são apenas referência histórica; o código ativo foi migrado para a API própria e Neon.
@@ -116,7 +116,18 @@ SMTP_PASS=senha-de-app
 VITE_API_URL=http://localhost:3000
 ```
 
-## Situação atual
+## Situação atual do projeto
+
+O código-fonte dos fluxos principais está implementado. Isso não confirma, por si só, que os serviços externos estejam operacionais nem que a aplicação esteja publicada.
+
+- **Confirmado no repositório:** API organizada em rotas, controllers, services e repositories; autenticação própria; pedidos, pagamento manual, painel administrativo, e-mail de ingressos e reenvio, upgrade de open bar e check-in da portaria.
+- **Confirmado no repositório:** migração SQL versionada, interfaces web para login, pedidos, upgrade, administração e portaria, e endpoints de saúde, preços e sessão.
+- **Informado pelo organizador:** projeto e tabelas do Neon foram criados; o novo `JWT_SECRET` foi colocado no `.env` local. Os arquivos `.env` não foram lidos para confirmar valores.
+- **Ainda não verificado operacionalmente:** envio real pelo Gmail SMTP, configuração dos papéis `admin` e `portaria` no banco, e execução ponta a ponta dos fluxos contra os serviços hospedados.
+- **Pendente:** não há pasta `api/tests` nem script de testes nos `package.json`; a publicação da API e do site ainda não foi confirmada no repositório.
+- **Pendente de segurança:** confirmar a rotação/invalidação de qualquer segredo anteriormente exposto e configurar os segredos no ambiente de produção. Não reutilize credenciais expostas.
+
+### Implementação registrada no código
 
 - [x] `.gitignore` configurado para ignorar dependências, arquivos `.env` e saídas de build; repositório próprio do projeto
 - [x] API conectada ao Neon; `/precos` confirmou entrada, open bar e combo
@@ -201,25 +212,27 @@ VITE_API_URL=http://localhost:3000
 - [x] Endpoints de decisão protegidos por JWT e papel `admin`, com limite de tentativas
 - [x] Componente do painel lista pagamentos em análise e oferece aprovar ou recusar com motivo
 - [x] Integrar painel à tela; a interface só o exibe para papel `admin` e a API também autoriza por papel
-- [ ] Organizar a API em camadas
-- [ ] Pedido, pagamento, painel admin, códigos e e-mail
-- [ ] Portaria, open bar pós-compra, testes, publicação
-- [ ] Confirmar que a chave secreta do Supabase, exposta em um chat, foi apagada
+- [x] Organizar a API em camadas (`routes`, `controllers`, `services`, `repositories`)
+- [x] Implementar pedido, aviso de pagamento, painel admin, códigos e envio/reenvio de e-mail
+- [x] Implementar portaria e upgrade de open bar pós-compra
+- [ ] Criar e executar testes automatizados para regras críticas e fluxo ponta a ponta
+- [ ] Publicar API e site e validar configuração de produção
+- [ ] Confirmar a rotação/invalidação de segredos expostos e cadastrar os segredos atuais no ambiente publicado
 
 ## Checklist do code review
 
-| Pasta         | Verificar                                                                               |
-| ------------- | --------------------------------------------------------------------------------------- |
-| `api/src`     | camadas, validação, autenticação, autorização, erros, transações                        |
-| `api/tests`   | idade, total, limite de 150, baixa dupla, papéis, expiração                             |
-| `web/src`     | rotas protegidas, estados de erro e carregamento, uso no celular                        |
-| `database`    | restrições, índices, consistência com a API                                             |
-| `docs` e raiz | `.gitignore`, `.env` fora do Git (inclusive no histórico), dependências com `npm audit` |
-| Geral         | LGPD, segredos, publicação, plano de contingência na festa                              |
+| Área          | Estado desta atualização                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------- |
+| `api/src`     | Estrutura e rotas conferidas; revisão detalhada de validação, autorização e transações pendente |
+| `api/tests`   | Pasta e script de testes não encontrados; criação e execução pendentes                     |
+| `web/src`     | Arquivos das telas identificados; revisão de estados de erro, acessibilidade e celular pendente |
+| `database`    | Migração identificada; revisão detalhada de restrições, índices e consistência pendente     |
+| `docs` e raiz | Este README atualizado; revisão de PDFs antigos, histórico Git e dependências pendente      |
+| Geral         | Teste operacional, privacidade, segredos, publicação e plano para o dia do evento pendentes |
 
 ## Documentos anteriores
 
-Existem documentos de arquitetura, requisitos, banco e um resumo para os amigos. Eles ainda citam Supabase e link por e-mail. Onde divergirem, vale este README.
+Os PDFs de arquitetura, requisitos e divulgação são documentos anteriores e ainda citam Supabase ou autenticação por link. Eles não descrevem a implementação atual; este README e o código versionado são as referências do estado do projeto. Atualizar os PDFs continua pendente.
 
 ## Migração SQL inicial (Neon)
 
