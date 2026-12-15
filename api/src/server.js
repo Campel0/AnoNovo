@@ -28,11 +28,18 @@ app.get('/ready', async (_req, res) => {
     await db.query('select 1');
     return res.status(200).json({ ok: true });
   } catch (erro) {
-    console.error('Falha ao verificar acesso ao Neon.', {
+    const diagnostico = {
       tipo: typeof erro?.name === 'string' ? erro.name : 'Error',
       codigo: typeof erro?.code === 'string' ? erro.code : 'DESCONHECIDO',
-    });
-    return res.status(503).json({ ok: false });
+    };
+
+    console.error('Falha ao verificar acesso ao Neon.', diagnostico);
+
+    return res.status(503).json(
+      process.env.NODE_ENV === 'production'
+        ? { ok: false }
+        : { ok: false, ...diagnostico },
+    );
   }
 });
 
