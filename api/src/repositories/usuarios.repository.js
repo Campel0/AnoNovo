@@ -13,7 +13,8 @@ export async function buscarCredenciaisPorEmail(email) {
        senha_hash,
        papel,
        criado_em,
-       email_verificado_em
+       email_verificado_em,
+       sessao_versao
      from public.usuarios
      where email = $1
      limit 1`,
@@ -29,7 +30,8 @@ export async function buscarPorId(id) {
        nome,
        email,
        papel,
-       criado_em
+       criado_em,
+       sessao_versao
      from public.usuarios
      where id = $1
      limit 1`,

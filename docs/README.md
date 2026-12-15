@@ -78,6 +78,7 @@ AnoNovo/
 | ------------------------------------------------------------------------------------------- | --------- |
 | POST /auth/cadastro, POST /auth/login                                                       | Público   |
 | POST /auth/verificar-email, POST /auth/verificacao/reenviar                                  | Público   |
+| POST /auth/senha/recuperar, POST /auth/senha/redefinir                                      | Público   |
 | GET /me, GET /precos                                                                        | Logado    |
 | POST /pedidos, GET /pedidos/meus, POST /pedidos/:id/pagamento                               | Convidado |
 | POST /ingressos/:id/open-bar                                                                | Convidado |
@@ -90,6 +91,7 @@ AnoNovo/
 - JWT com validade curta e segredo forte; papel conferido no banco.
 - O cadastro nunca aceita `papel` vindo do cliente. Admin e portaria são definidos no banco.
 - O login só é liberado depois da confirmação do e-mail; tokens de confirmação são aleatórios, de uso único, armazenados como hash e expiram em 24 horas.
+- Recuperação de senha responde de forma genérica, só envia para contas verificadas, armazena o hash do token de uso único por 1 hora e invalida sessões antigas após a troca.
 - Limite de tentativas no login e no cadastro; validação de entrada (ex.: zod); helmet; CORS só para o site.
 - Validar o CPF; nunca devolver o CPF completo, nem mostrá-lo à portaria.
 - SQL sempre com parâmetros.
@@ -128,7 +130,8 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 - **Informado pelo organizador:** projeto e tabelas do Neon foram criados; o novo `JWT_SECRET` foi colocado no `.env` local. Os arquivos `.env` não foram lidos para confirmar valores.
 - **Verificado nesta sessão:** `/ready` respondeu `200` com `{ ok: true }`, confirmando conexão da API local ao Neon. O código ativo usa Nodemailer e não usa Supabase Auth/SMTP.
 - **E-mail de verificação:** o acesso ao Neon foi restabelecido (`/ready` respondeu HTTP 200). A causa era `ReferenceError: text is not defined` em `api/src/config/email.js`; corrigi o mapeamento de `texto` para `text`. Após a correção, o SMTP aceitou a mensagem e o organizador confirmou que o e-mail chegou à caixa de entrada.
-- **Contas de teste:** a pedido do organizador, as duas contas com papel `convidado` foram excluídas do Neon. Não havia pedidos nem ingressos vinculados; os tokens de verificação também foram removidos. O banco ficou sem usuários para repetir o cadastro.
+- **Contas de teste:** a pedido do organizador, as duas contas com papel `convidado` foram excluídas do Neon. Não havia pedidos nem ingressos vinculados; os tokens de verificação também foram removidos. Em seguida, o organizador cadastrou e confirmou uma nova conta.
+- **Recuperação de senha:** fluxo implementado na API e na tela de login; a migration `003_recuperacao_senha.sql` está aplicada no Neon e foram confirmados a coluna `sessao_versao`, a tabela e o índice. O Neon tem uma conta cadastrada e nenhum token de recuperação pendente.
 - **Ainda não verificado operacionalmente:** configuração dos papéis `admin` e `portaria` no banco, e execução ponta a ponta dos fluxos hospedados.
 - **Pendente:** não há pasta `api/tests` nem script de testes nos `package.json`; a publicação da API e do site ainda não foi confirmada no repositório.
 - **Pendente de segurança:** confirmar a rotação/invalidação de qualquer segredo anteriormente exposto e configurar os segredos no ambiente de produção. Não reutilize credenciais expostas.
@@ -143,9 +146,13 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 - [x] Migração inicial do Neon versionada em `database/migrations/001_inicial.sql`
 - [x] Banco Neon criado e migração inicial aplicada
 - [x] Migration `002_verificacao_email.sql` aplicada e verificada no Neon; coluna, tabela e índice existem e usuários existentes estão marcados como verificados
+- [x] Migration `003_recuperacao_senha.sql` aplicada no Neon; tabela de tokens de recuperação e versão de sessão verificadas
 - [x] Dependências base da autenticação instaladas (`bcryptjs`, `jose`, `zod`, `express-rate-limit`, `helmet`)
 - [x] Nodemailer instalado na API para envio transacional pelo Gmail SMTP
 - [x] Cadastro exige confirmação de e-mail; confirmação por token de uso único com expiração e reenvio genérico limitado, acessível na tela de login sem depender da senha
+- [x] Recuperação de senha com resposta anti-enumeração, token aleatório armazenado como hash, validade de uma hora, uso único e limite de tentativas
+- [x] Troca de senha usa bcrypt e incrementa a versão de sessão para invalidar JWTs emitidos antes da redefinição
+- [x] Tela “Esqueci minha senha” solicita o link por e-mail e permite cadastrar e confirmar uma nova senha
 - [x] Transporte SMTP do Gmail configurado para ler credenciais do ambiente sem registrar segredos
 - [x] Repositório busca destinatário e códigos apenas de pedidos aprovados e registra data de envio
 - [x] E-mail de upgrade inclui código do ingresso original
@@ -264,7 +271,7 @@ Foram lidos os arquivos versionados de configuração, servidor, rotas, controll
 
 - Não há pasta `api/tests` nem script de testes nos `package.json`; regras de idade, vagas, concorrência, papéis, e-mail e check-in ainda precisam de testes automatizados e teste ponta a ponta.
 - A migration `002_verificacao_email.sql` foi confirmada no Neon conectado nesta sessão: a coluna, a tabela e o índice existem, e não há usuários existentes sem a marca de verificação.
-- Não foram impressos valores de `.env`. Uma execução anterior da API teve falha de acesso ao Neon (`EACCES`); após reiniciar o processo, `/ready` respondeu HTTP 200. O envio inicialmente falhava por `ReferenceError: text is not defined`; corrigi o mapeamento em `api/src/config/email.js`. O SMTP aceitou a mensagem e o organizador confirmou o recebimento. Por solicitação, excluí do Neon as duas contas de teste (ambas convidadas), sem pedidos ou ingressos vinculados; não há usuários nem tokens de verificação restantes, para que o cadastro possa ser repetido.
+- Não foram impressos valores de `.env`. Uma execução anterior da API teve falha de acesso ao Neon (`EACCES`); após reiniciar o processo, `/ready` respondeu HTTP 200. O envio inicialmente falhava por `ReferenceError: text is not defined`; corrigi o mapeamento em `api/src/config/email.js`. O SMTP aceitou a mensagem e o organizador confirmou o recebimento. Por solicitação, excluí as duas contas de teste (ambas convidadas), sem pedidos ou ingressos vinculados; depois o organizador criou uma nova conta. A migration `003` está aplicada e o fluxo de recuperação já está disponível.
 
 ## Documentos anteriores
 
@@ -272,7 +279,7 @@ Os PDFs de arquitetura, requisitos e divulgação são documentos anteriores e a
 
 ## Migrações SQL (Neon)
 
-A fonte de verdade do esquema são os arquivos em `database/migrations/`, executados em ordem numérica. `001_inicial.sql` cria as tabelas em um Neon novo e vazio; `002_verificacao_email.sql` adiciona confirmação de e-mail a uma instalação já existente. No Neon conectado nesta sessão, a migration `002` já foi aplicada e verificada. Em um banco novo, aplique `001` e depois `002`; não execute `001` em um banco que já tenha as tabelas do aplicativo. A migration `002` trata contas existentes como verificadas (`email_verificado_em = criado_em`) para preservar o acesso.
+A fonte de verdade do esquema são os arquivos em `database/migrations/`, executados em ordem numérica. `001_inicial.sql` cria as tabelas em um Neon novo e vazio; `002_verificacao_email.sql` adiciona confirmação de e-mail; `003_recuperacao_senha.sql` adiciona tokens de recuperação e versão de sessão. No Neon conectado nesta sessão, as migrations `002` e `003` foram aplicadas e verificadas. Em um banco novo, aplique `001`, `002` e `003` nessa ordem; não execute `001` em um banco que já tenha as tabelas do aplicativo. A migration `002` trata contas existentes como verificadas (`email_verificado_em = criado_em`) para preservar o acesso.
 
 A migração cria usuários, preços, configuração, pedidos e ingressos. Também registra os horários da festa, bloqueia open bar para menores de 18 anos na data do evento, exige o registro explícito da versão da política aceita, impede baixa inconsistente e mantém histórico de decisões e reembolsos. Os estados `CANCELADO` e `REEMBOLSADO` cobrem as exceções previstas na política.
 

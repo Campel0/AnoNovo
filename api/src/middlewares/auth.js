@@ -51,6 +51,10 @@ export async function exigirLogin(req, res, next) {
     return res.status(401).json({ erro: 'Sessão inválida.' });
   }
 
+  if ((payload.ver ?? 0) !== Number(usuario.sessao_versao ?? 0)) {
+    return res.status(401).json({ erro: 'Sessão inválida ou encerrada.' });
+  }
+
   req.usuario = usuario;
   return next();
 }

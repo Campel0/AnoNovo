@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Checkin from './features/portaria/Checkin.jsx';
 import ConfirmarEmail from './features/auth/ConfirmarEmail.jsx';
+import RedefinirSenha from './features/auth/RedefinirSenha.jsx';
 import CriarPedido from './features/pedidos/CriarPedido.jsx';
 import MeusPedidos from './features/pedidos/MeusPedidos.jsx';
 import PedidosAdmin from './features/admin/PedidosAdmin.jsx';
@@ -27,9 +28,17 @@ function obterTokenVerificacaoDaUrl() {
   return new URLSearchParams(hash).get('verificar-email');
 }
 
+function obterTokenRedefinicaoDaUrl() {
+  const hash = window.location.hash.slice(1);
+  return new URLSearchParams(hash).get('redefinir-senha');
+}
+
 export default function App() {
   const [tokenVerificacao, setTokenVerificacao] = useState(
     obterTokenVerificacaoDaUrl,
+  );
+  const [tokenRedefinicao, setTokenRedefinicao] = useState(
+    obterTokenRedefinicaoDaUrl,
   );
   const [avisoLogin, setAvisoLogin] = useState('');
   const [autenticado, setAutenticado] = useState(
@@ -51,6 +60,16 @@ export default function App() {
       `${window.location.pathname}${window.location.search}`,
     );
   }, [tokenVerificacao]);
+
+  useEffect(() => {
+    if (!tokenRedefinicao || !window.location.hash) return;
+
+    window.history.replaceState(
+      null,
+      '',
+      `${window.location.pathname}${window.location.search}`,
+    );
+  }, [tokenRedefinicao]);
 
   useEffect(() => {
     if (!autenticado) {
@@ -135,6 +154,25 @@ export default function App() {
     setAutenticado(false);
     setTokenVerificacao(null);
     setAvisoLogin(mensagem);
+  }
+
+  function concluirRedefinicao(mensagem) {
+    limparSessao();
+    setUsuario(null);
+    setPrecos([]);
+    setAutenticado(false);
+    setTokenRedefinicao(null);
+    setAvisoLogin(mensagem);
+  }
+
+  if (tokenRedefinicao) {
+    return (
+      <RedefinirSenha
+        token={tokenRedefinicao}
+        onConcluido={concluirRedefinicao}
+        onCancelar={() => setTokenRedefinicao(null)}
+      />
+    );
   }
 
   if (tokenVerificacao) {

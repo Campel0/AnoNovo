@@ -24,6 +24,7 @@ export default function Login({
   const [carregando, setCarregando] = useState(false);
 
   const cadastro = modo === 'cadastro';
+  const recuperacao = modo === 'recuperacao';
 
   useEffect(() => {
     setAviso(avisoInicial);
@@ -36,10 +37,16 @@ export default function Login({
     setCarregando(true);
 
     try {
-      const caminho = cadastro ? '/auth/cadastro' : '/auth/login';
+      const caminho = cadastro
+        ? '/auth/cadastro'
+        : recuperacao
+          ? '/auth/senha/recuperar'
+          : '/auth/login';
       const dados = cadastro
         ? { nome, sexo, cpf, dataNascimento, email, senha }
-        : { email, senha };
+        : recuperacao
+          ? { email }
+          : { email, senha };
 
       const resposta = await api(caminho, {
         method: 'POST',
@@ -49,6 +56,11 @@ export default function Login({
       if (cadastro) {
         setModo('login');
         setSenha('');
+        setAviso(resposta.mensagem);
+        return;
+      }
+
+      if (recuperacao) {
         setAviso(resposta.mensagem);
         return;
       }
@@ -91,7 +103,7 @@ export default function Login({
   }
 
   function alternarModo() {
-    setModo(cadastro ? 'login' : 'cadastro');
+    setModo(modo === 'login' ? 'cadastro' : 'login');
     setErro('');
     setAviso('');
   }
@@ -104,7 +116,11 @@ export default function Login({
       >
         <h1 className="text-2xl font-bold">Ingressos de Ano Novo</h1>
         <h2 className="text-lg">
-          {cadastro ? 'Criar conta' : 'Entrar na conta'}
+          {cadastro
+            ? 'Criar conta'
+            : recuperacao
+              ? 'Recuperar senha'
+              : 'Entrar na conta'}
         </h2>
 
         {cadastro && (
@@ -180,23 +196,25 @@ export default function Login({
           />
         </label>
 
-        <label className="flex flex-col gap-1">
-          Senha
-          <input
-            type="password"
-            required
-            minLength={cadastro ? 12 : undefined}
-            autoComplete={cadastro ? 'new-password' : 'current-password'}
-            value={senha}
-            onChange={(evento) => setSenha(evento.target.value)}
-            className="rounded border p-3"
-          />
-          {cadastro && (
-            <span className="text-sm text-gray-600">
-              Use pelo menos 12 caracteres.
-            </span>
-          )}
-        </label>
+        {!recuperacao && (
+          <label className="flex flex-col gap-1">
+            Senha
+            <input
+              type="password"
+              required
+              minLength={cadastro ? 12 : undefined}
+              autoComplete={cadastro ? 'new-password' : 'current-password'}
+              value={senha}
+              onChange={(evento) => setSenha(evento.target.value)}
+              className="rounded border p-3"
+            />
+            {cadastro && (
+              <span className="text-sm text-gray-600">
+                Use pelo menos 12 caracteres.
+              </span>
+            )}
+          </label>
+        )}
 
         <button
           type="submit"
@@ -207,7 +225,9 @@ export default function Login({
             ? 'Aguarde...'
             : cadastro
               ? 'Criar conta'
-              : 'Entrar'}
+              : recuperacao
+                ? 'Enviar link de recuperação'
+                : 'Entrar'}
         </button>
 
         {erro && (
@@ -222,7 +242,21 @@ export default function Login({
           </p>
         )}
 
-        {!cadastro && (
+        {modo === 'login' && (
+          <button
+            type="button"
+            onClick={() => {
+              setModo('recuperacao');
+              setErro('');
+              setAviso('');
+            }}
+            className="text-sm underline"
+          >
+            Esqueci minha senha
+          </button>
+        )}
+
+        {modo === 'login' && (
           <button
             type="button"
             onClick={reenviarVerificacao}
@@ -238,7 +272,7 @@ export default function Login({
           onClick={alternarModo}
           className="text-sm underline"
         >
-          {cadastro
+          {recuperacao ? 'Voltar ao login' : cadastro
             ? 'Já tem uma conta? Entrar'
             : 'Ainda não tem conta? Criar conta'}
         </button>

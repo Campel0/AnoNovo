@@ -1,7 +1,9 @@
 import {
   cadastrar as cadastrarUsuario,
   entrar as autenticarUsuario,
+  redefinirSenha as redefinirSenhaService,
   reenviarVerificacao as reenviarVerificacaoService,
+  solicitarRecuperacaoSenha as solicitarRecuperacaoSenhaService,
   verificarEmail as verificarEmailService,
 } from '../services/auth.service.js';
 
@@ -22,5 +24,15 @@ export async function reenviarVerificacao(req, res) {
 
 export async function verificarEmail(req, res) {
   const resultado = await verificarEmailService(req.body);
+  return res.status(200).json(resultado);
+}
+
+export async function solicitarRecuperacaoSenha(req, res) {
+  const resultado = await solicitarRecuperacaoSenhaService(req.body);
+  return res.status(202).json(resultado);
+}
+
+export async function redefinirSenha(req, res) {
+  const resultado = await redefinirSenhaService(req.body);
   return res.status(200).json(resultado);
 }

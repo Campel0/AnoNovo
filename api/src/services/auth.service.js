@@ -9,10 +9,19 @@ import {
   criarUsuarioComVerificacao,
   renovarTokenVerificacao,
 } from '../repositories/usuarios.repository.js';
+import {
+  buscarUsuarioElegivelParaRecuperacao,
+  redefinirSenhaPorToken,
+  renovarTokenRecuperacaoSenha,
+} from '../repositories/recuperacao-senha.repository.js';
 import { enviarVerificacaoEmail } from './email-verificacao.service.js';
+import { enviarRecuperacaoSenhaEmail } from './email-recuperacao-senha.service.js';
 
 const MENSAGEM_VERIFICACAO =
   'Se os dados permitirem concluir a operação, enviaremos instruções ao e-mail informado. Se você já tem conta, tente entrar.';
+
+const MENSAGEM_RECUPERACAO_SENHA =
+  'Se existir uma conta verificada com esse e-mail, enviaremos um link para redefinir a senha.';
 
 function criarErro(status, mensagem, detalhes) {
   const erro = new Error(mensagem);
@@ -126,7 +135,9 @@ function obterChaveJwt() {
 }
 
 async function gerarToken(usuario, chave) {
-  return new SignJWT({})
+  return new SignJWT({
+    ver: Number(usuario.sessao_versao ?? 0),
+  })
     .setProtectedHeader({ alg: 'HS256', typ: 'JWT' })
     .setIssuer('ano-novo-api')
     .setAudience('ano-novo-web')
@@ -189,6 +200,43 @@ async function tentarEnviarVerificacao(usuario, token) {
       mensagem,
     });
     return false;
+  }
+}
+
+async function tentarEnviarRecuperacaoSenha(usuario, token) {
+  try {
+    await enviarRecuperacaoSenhaEmail({
+      nome: usuario.nome,
+      email: usuario.email,
+      token,
+    });
+    console.info('E-mail de recuperação de senha aceito pelo transporte SMTP.');
+  } catch (erro) {
+    let mensagem = typeof erro?.message === 'string'
+      ? erro.message
+      : 'Erro sem mensagem textual.';
+
+    for (const dadoSensivel of [
+      usuario.email,
+      process.env.SMTP_USER,
+      process.env.SMTP_PASS,
+    ]) {
+      if (dadoSensivel) mensagem = mensagem.replaceAll(dadoSensivel, '[oculto]');
+    }
+
+    mensagem = mensagem
+      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[e-mail oculto]')
+      .replace(/\b[a-f0-9]{64}\b/gi, '[token oculto]')
+      .slice(0, 300);
+
+    console.error('Falha no envio do e-mail de recuperação de senha.', {
+      tipo: typeof erro?.name === 'string' ? erro.name : typeof erro,
+      codigo: typeof erro?.code === 'string' ? erro.code : 'DESCONHECIDO',
+      respostaSmtp: Number.isInteger(erro?.responseCode)
+        ? erro.responseCode
+        : null,
+      mensagem,
+    });
   }
 }
 
@@ -283,6 +331,69 @@ export async function reenviarVerificacao(dados) {
   }
 
   return { mensagem: MENSAGEM_VERIFICACAO };
+}
+
+export async function solicitarRecuperacaoSenha(dados) {
+  const validacao = z.object({
+    email: z.string().trim().email().transform((valor) => valor.toLowerCase()),
+  }).safeParse(dados);
+
+  if (!validacao.success) {
+    return { mensagem: MENSAGEM_RECUPERACAO_SENHA };
+  }
+
+  const usuario = await buscarUsuarioElegivelParaRecuperacao(
+    validacao.data.email,
+  );
+
+  if (!usuario) {
+    return { mensagem: MENSAGEM_RECUPERACAO_SENHA };
+  }
+
+  const token = gerarTokenVerificacao();
+  const renovado = await renovarTokenRecuperacaoSenha(
+    usuario.id,
+    criarHashToken(token),
+  );
+
+  if (renovado) {
+    await tentarEnviarRecuperacaoSenha(usuario, token);
+  }
+
+  return { mensagem: MENSAGEM_RECUPERACAO_SENHA };
+}
+
+export async function redefinirSenha(dados) {
+  const validacao = z.object({
+    token: z.string().regex(/^[a-f0-9]{64}$/i),
+    senha: z
+      .string()
+      .min(12, 'A senha precisa ter pelo menos 12 caracteres.')
+      .refine(
+        (valor) => Buffer.byteLength(valor, 'utf8') <= 72,
+        'A senha excede o limite permitido.',
+      ),
+  }).safeParse(dados);
+
+  if (!validacao.success) {
+    throw criarErro(
+      400,
+      'Confira o link e a nova senha.',
+      detalhesValidacao(validacao.error),
+    );
+  }
+
+  const senhaHash = await bcrypt.hash(validacao.data.senha, 12);
+  const redefinida = await redefinirSenhaPorToken(
+    criarHashToken(validacao.data.token.toLowerCase()),
+    senhaHash,
+  );
+
+  if (!redefinida) {
+    throw criarErro(400, 'O link de redefinição é inválido ou expirou.');
+  }
+
+  return { mensagem: 'Senha redefinida. Entre com a nova senha.' };
 }
 
 export async function verificarEmail(dados) {
