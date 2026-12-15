@@ -7,11 +7,13 @@ export default function Checkin({ onSair }) {
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState('');
   const [mensagem, setMensagem] = useState('');
+  const [entradaRegistradaAgora, setEntradaRegistradaAgora] = useState(false);
 
   async function consultar(evento) {
     evento.preventDefault();
     setErro('');
     setMensagem('');
+    setEntradaRegistradaAgora(false);
     setIngresso(null);
     setCarregando(true);
 
@@ -41,8 +43,8 @@ export default function Checkin({ onSair }) {
 
       setIngresso({
         ...resposta.ingresso,
-        jaUtilizado: true,
       });
+      setEntradaRegistradaAgora(true);
       setMensagem('Entrada registrada.');
     } catch (falha) {
       setErro(falha.message);
@@ -56,6 +58,7 @@ export default function Checkin({ onSair }) {
     setIngresso(null);
     setErro('');
     setMensagem('');
+    setEntradaRegistradaAgora(false);
   }
 
   return (
@@ -112,7 +115,12 @@ export default function Checkin({ onSair }) {
           <h2 className="text-xl font-semibold">{ingresso.nome}</h2>
           <p>{ingresso.open_bar ? 'Inclui open bar' : 'Somente entrada'}</p>
 
-          {ingresso.jaUtilizado || ingresso.usado_em ? (
+          {entradaRegistradaAgora ? (
+            <p className="font-semibold text-green-700">
+              Entrada registrada em{' '}
+              {new Date(ingresso.usado_em).toLocaleString('pt-BR')}.
+            </p>
+          ) : ingresso.jaUtilizado || ingresso.usado_em ? (
             <p className="font-semibold text-red-700">
               Ingresso já utilizado em{' '}
               {new Date(ingresso.usado_em).toLocaleString('pt-BR')}.
@@ -128,7 +136,7 @@ export default function Checkin({ onSair }) {
             </button>
           )}
 
-          {(ingresso.jaUtilizado || ingresso.usado_em) && (
+          {(entradaRegistradaAgora || ingresso.jaUtilizado || ingresso.usado_em) && (
             <button
               type="button"
               onClick={limparParaProximo}

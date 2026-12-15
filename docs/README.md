@@ -123,6 +123,8 @@ VITE_API_URL=http://localhost:3000
 
 ## Situação atual do projeto
 
+- **Portaria:** a tela distingue a entrada registrada na consulta atual (mensagem verde) de um ingresso que já constava como utilizado antes da consulta (mensagem vermelha). A baixa confirmada às 12:24:05 de 15/12/2026 foi preservada; a mensagem anterior estava incorreta apenas na interface.
+
 O código-fonte dos fluxos principais está implementado. Isso não confirma, por si só, que os serviços externos estejam operacionais nem que a aplicação esteja publicada.
 
 - **Confirmado no repositório:** API organizada em rotas, controllers, services e repositories; autenticação própria; pedidos, pagamento manual, painel administrativo, e-mail de ingressos e reenvio, upgrade de open bar e check-in da portaria.
@@ -138,6 +140,8 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 - **Pendente de segurança:** confirmar a rotação/invalidação de qualquer segredo anteriormente exposto e configurar os segredos no ambiente de produção. Não reutilize credenciais expostas.
 
 ### Implementação registrada no código
+
+- [x] Check-in distingue entrada recém-registrada de ingresso previamente utilizado
 
 - [x] `.gitignore` configurado para ignorar dependências, arquivos `.env` e saídas de build; repositório próprio do projeto
 - [x] API conectada ao Neon; `/precos` confirmou entrada, open bar e combo
