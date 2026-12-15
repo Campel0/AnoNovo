@@ -1,0 +1,174 @@
+import { db } from '../config/db.js';
+
+function criarErro(status, mensagem) {
+  const erro = new Error(mensagem);
+  erro.status = status;
+  return erro;
+}
+
+function converterParaCentavos(valor) {
+  const numero = Number(valor);
+
+  if (!Number.isFinite(numero) || numero <= 0) {
+    throw criarErro(503, 'Os preços não estão configurados corretamente.');
+  }
+
+  return Math.round(numero * 100);
+}
+
+export async function criarPedido({
+  compradorId,
+  ingressos,
+  versaoPolitica,
+}) {
+  const conexao = await db.connect();
+
+  try {
+    await conexao.query('begin');
+
+    const resultadoConfiguracao = await conexao.query(
+      `select
+         capacidade,
+         chave_pix,
+         recebedor_pix,
+         vendas_ate > now() as vendas_abertas
+       from public.configuracao
+       where id is true
+       for update`,
+    );
+
+    const configuracao = resultadoConfiguracao.rows[0];
+
+    if (!configuracao) {
+      throw criarErro(503, 'A configuração da festa não está disponível.');
+    }
+
+    if (!configuracao.chave_pix || !configuracao.recebedor_pix) {
+      throw criarErro(503, 'O pagamento ainda não está configurado.');
+    }
+
+    if (!configuracao.vendas_abertas) {
+      throw criarErro(409, 'O prazo para compra de ingressos terminou.');
+    }
+
+    const resultadoPrecos = await conexao.query(
+      'select item, valor from public.precos',
+    );
+
+    const precos = Object.fromEntries(
+      resultadoPrecos.rows.map(({ item, valor }) => [
+        item,
+        converterParaCentavos(valor),
+      ]),
+    );
+
+    const ingressosCalculados = ingressos.map((ingresso) => {
+      const precoPorTipo = {
+        entrada: precos.entrada,
+        open_bar: precos.open_bar,
+        combo: precos.combo,
+      };
+
+      if (!Object.hasOwn(precoPorTipo, ingresso.tipo)) {
+        throw criarErro(400, 'Um dos tipos de ingresso é inválido.');
+      }
+
+      const precoCentavos = precoPorTipo[ingresso.tipo];
+
+      if (!precoCentavos) {
+        throw criarErro(503, 'Os preços não estão configurados corretamente.');
+      }
+
+      return {
+        nome: ingresso.nome,
+        dataNascimento: ingresso.dataNascimento,
+        openBar: ingresso.tipo !== 'entrada',
+        preco: (precoCentavos / 100).toFixed(2),
+      };
+    });
+
+    const totalCentavos = ingressosCalculados.reduce(
+      (total, ingresso) =>
+        total + Math.round(Number(ingresso.preco) * 100),
+      0,
+    );
+
+    const resultadoOcupacao = await conexao.query(
+      `select count(*)::integer as quantidade
+       from public.ingressos as i
+       join public.pedidos as p on p.id = i.pedido_id
+       where p.status in ('APROVADO', 'EM_ANALISE')
+          or (
+            p.status = 'AGUARDANDO_PAGAMENTO'
+            and p.expira_em > now()
+          )`,
+    );
+
+    const vagasOcupadas = resultadoOcupacao.rows[0].quantidade;
+
+    if (vagasOcupadas + ingressosCalculados.length > configuracao.capacidade) {
+      throw criarErro(409, 'Não há vagas suficientes para este pedido.');
+    }
+
+    const resultadoPedido = await conexao.query(
+      `insert into public.pedidos (
+         comprador_id,
+         valor_total,
+         aceite_politica_em,
+         versao_politica
+       )
+       values ($1, $2, now(), $3)
+       returning id, valor_total, status, criado_em, expira_em`,
+      [
+        compradorId,
+        (totalCentavos / 100).toFixed(2),
+        versaoPolitica,
+      ],
+    );
+
+    const pedido = resultadoPedido.rows[0];
+
+    for (const ingresso of ingressosCalculados) {
+      await conexao.query(
+        `insert into public.ingressos (
+           pedido_id,
+           nome,
+           data_nascimento,
+           open_bar,
+           preco_cobrado
+         )
+         values ($1, $2, $3, $4, $5)`,
+        [
+          pedido.id,
+          ingresso.nome,
+          ingresso.dataNascimento,
+          ingresso.openBar,
+          ingresso.preco,
+        ],
+      );
+    }
+
+    await conexao.query('commit');
+
+    return {
+      pedido,
+      pagamento: {
+        recebedor: configuracao.recebedor_pix,
+        chavePix: configuracao.chave_pix,
+      },
+    };
+  } catch (erro) {
+    await conexao.query('rollback');
+
+    if (erro.code === '23514') {
+      throw criarErro(
+        400,
+        'Open bar exige 18 anos completos na data da festa.',
+      );
+    }
+
+    throw erro;
+  } finally {
+    conexao.release();
+  }
+}
