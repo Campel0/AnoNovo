@@ -6,6 +6,7 @@ import { exigirLogin } from './middlewares/auth.js';
 import adminPedidosRoutes from './routes/admin-pedidos.routes.js';
 import authRoutes from './routes/auth.routes.js';
 import pedidosRoutes from './routes/pedidos.routes.js';
+import portariaRoutes from './routes/portaria.routes.js';
 
 const app = express();
 const porta = Number(process.env.PORT) || 3000;
@@ -24,6 +25,7 @@ app.get('/health', (_req, res) => {
 app.use('/auth', authRoutes);
 app.use('/pedidos', pedidosRoutes);
 app.use('/admin/pedidos', adminPedidosRoutes);
+app.use('/portaria', portariaRoutes);
 
 app.get('/precos', exigirLogin, async (_req, res) => {
   const resultado = await db.query(
