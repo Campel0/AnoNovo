@@ -150,7 +150,7 @@ A fonte de verdade do esquema é o arquivo completo `database/migrations/001_ini
 
 A migração cria usuários, preços, configuração, pedidos e ingressos. Também registra os horários da festa, bloqueia open bar para menores de 18 anos na data do evento, exige o registro explícito da versão da política aceita, impede baixa inconsistente e mantém histórico de decisões e reembolsos. Os estados `CANCELADO` e `REEMBOLSADO` cobrem as exceções previstas na política.
 
-O valor e a chave Pix começam como `NULL`, porque não devem ser inventados nem gravados como placeholders. Antes de abrir as vendas, o organizador precisa configurar ambos na linha única de `public.configuracao`; enquanto estiverem nulos, a API deve impedir a criação de pedidos.
+O valor e a chave Pix começam como `NULL`, sem placeholders. A chave Pix do organizador foi recebida e será configurada diretamente na linha única de `public.configuracao` no Neon, depois que o banco for criado. O valor não deve ser colocado no SQL versionado nem no GitHub. Enquanto os dados Pix estiverem nulos, a API deve impedir a criação de pedidos.
 
 O banco reforça as restrições de cada linha, mas as regras entre vários ingressos precisam ser aplicadas pela API: 1 a 5 ingressos por pedido, limite de 150 pessoas com transação e `SELECT ... FOR UPDATE` na configuração, cálculo de preços pela tabela, transições de status autorizadas por papel e baixa em uma operação atômica. A migração não cria usuários admin: após o cadastro do organizador, o papel deve ser alterado diretamente no banco, nunca pelo cliente.
 
