@@ -254,13 +254,15 @@ export default function App() {
         ))}
       </nav>
 
-      {erro && <p role="alert" className="notice-error">{erro}</p>}
+      {erro && tela !== 'inicio' && (
+        <p role="alert" className="notice-error">{erro}</p>
+      )}
 
       {tela === 'inicio' && (
         <TelaInicial
           precos={precos}
           carregandoPrecos={carregandoPrecos}
-          erroPrecos={erroPrecos}
+          erroPrecos={erro || erroPrecos}
           autenticado
           mostrarCabecalho={false}
           onEntrar={() => setTela('inicio')}
