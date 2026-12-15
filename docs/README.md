@@ -130,10 +130,10 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 - **Informado pelo organizador:** projeto e tabelas do Neon foram criados; o novo `JWT_SECRET` foi colocado no `.env` local. Os arquivos `.env` não foram lidos para confirmar valores.
 - **Verificado nesta sessão:** `/ready` respondeu `200` com `{ ok: true }`, confirmando conexão da API local ao Neon. O código ativo usa Nodemailer e não usa Supabase Auth/SMTP.
 - **E-mail de verificação:** o acesso ao Neon foi restabelecido (`/ready` respondeu HTTP 200). A causa era `ReferenceError: text is not defined` em `api/src/config/email.js`; corrigi o mapeamento de `texto` para `text`. Após a correção, o SMTP aceitou a mensagem e o organizador confirmou que o e-mail chegou à caixa de entrada.
-- **Contas de teste:** as duas contas de convidado foram excluídas sem pedidos ou ingressos vinculados. O organizador cadastrou e confirmou uma conta depois; a pedido dele, essa conta também foi removida sem dados vinculados. O Neon está sem usuários para um novo cadastro.
+- **Conta administrativa:** o organizador cadastrou novamente e confirmou sua conta, que foi promovida a `admin` diretamente no Neon. Há um pedido em análise; nenhuma decisão foi alterada.
 - **Recuperação de senha:** fluxo implementado na API e na tela de login; a migration `003_recuperacao_senha.sql` está aplicada no Neon e foram confirmados a coluna `sessao_versao`, a tabela e o índice. Não há tokens de recuperação pendentes.
 - **Pagamento Pix:** chave, banco e recebedor foram configurados na linha de `public.configuracao` do Neon; a grafia do recebedor foi corrigida e verificada sem imprimir o nome ou a chave. Os três preços estão cadastrados e as vendas estão abertas. As telas agora exibem botão para copiar a chave Pix. Ainda falta confirmar a criação de um pedido na interface.
-- **Ainda não verificado operacionalmente:** configuração dos papéis `admin` e `portaria` no banco, e execução ponta a ponta dos fluxos hospedados.
+- **Ainda não verificado operacionalmente:** configuração do papel `portaria` no banco e execução ponta a ponta dos fluxos hospedados. O papel `admin` está configurado no Neon.
 - **Pendente:** não há pasta `api/tests` nem script de testes nos `package.json`; a publicação da API e do site ainda não foi confirmada no repositório.
 - **Pendente de segurança:** confirmar a rotação/invalidação de qualquer segredo anteriormente exposto e configurar os segredos no ambiente de produção. Não reutilize credenciais expostas.
 
