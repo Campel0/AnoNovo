@@ -1,0 +1,177 @@
+import { randomInt } from 'node:crypto';
+import { db } from '../config/db.js';
+
+const CARACTERES_CODIGO = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+
+function criarErro(status, mensagem) {
+  const erro = new Error(mensagem);
+  erro.status = status;
+  return erro;
+}
+
+function gerarCodigo(usadosNestaTransacao) {
+  for (let tentativa = 0; tentativa < 100; tentativa += 1) {
+    let codigo = '';
+
+    for (let indice = 0; indice < 6; indice += 1) {
+      codigo += CARACTERES_CODIGO[
+        randomInt(0, CARACTERES_CODIGO.length)
+      ];
+    }
+
+    if (!usadosNestaTransacao.has(codigo)) {
+      usadosNestaTransacao.add(codigo);
+      return codigo;
+    }
+  }
+
+  throw criarErro(503, 'Não foi possível gerar os códigos dos ingressos.');
+}
+
+async function atribuirCodigo(conexao, ingressoId, usadosNestaTransacao) {
+  for (let tentativa = 0; tentativa < 10; tentativa += 1) {
+    const codigo = gerarCodigo(usadosNestaTransacao);
+
+    await conexao.query('savepoint codigo_ingresso');
+
+    try {
+      const resultado = await conexao.query(
+        `update public.ingressos
+         set codigo = $1
+         where id = $2
+           and codigo is null
+         returning id`,
+        [codigo, ingressoId],
+      );
+
+      if (resultado.rowCount !== 1) {
+        throw new Error('Ingresso sem código disponível para aprovação.');
+      }
+
+      await conexao.query('release savepoint codigo_ingresso');
+      return;
+    } catch (erro) {
+      await conexao.query('rollback to savepoint codigo_ingresso');
+      await conexao.query('release savepoint codigo_ingresso');
+
+      if (erro.code === '23505') {
+        continue;
+      }
+
+      throw erro;
+    }
+  }
+
+  throw criarErro(503, 'Não foi possível gerar códigos únicos.');
+}
+
+export async function decidirPedido({
+  pedidoId,
+  adminId,
+  decisao,
+  motivo,
+}) {
+  const conexao = await db.connect();
+  let transacaoAberta = false;
+
+  try {
+    await conexao.query('begin');
+    transacaoAberta = true;
+
+    const resultadoConfiguracao = await conexao.query(
+      `select id
+       from public.configuracao
+       where id is true
+       for update`,
+    );
+
+    if (resultadoConfiguracao.rowCount !== 1) {
+      throw criarErro(503, 'A configuração da festa não está disponível.');
+    }
+
+    const resultadoPedido = await conexao.query(
+      `select id, status
+       from public.pedidos
+       where id = $1
+       for update`,
+      [pedidoId],
+    );
+
+    const pedido = resultadoPedido.rows[0];
+
+    if (!pedido) {
+      await conexao.query('commit');
+      transacaoAberta = false;
+      return null;
+    }
+
+    if (pedido.status !== 'EM_ANALISE') {
+      await conexao.query('commit');
+      transacaoAberta = false;
+      return { id: pedido.id, status: pedido.status };
+    }
+
+    if (decisao === 'APROVAR') {
+      const resultadoIngressos = await conexao.query(
+        `select id
+         from public.ingressos
+         where pedido_id = $1
+         order by id
+         for update`,
+        [pedidoId],
+      );
+
+      if (resultadoIngressos.rowCount === 0) {
+        throw new Error('O pedido em análise não possui ingressos.');
+      }
+
+      const usadosNestaTransacao = new Set();
+
+      for (const ingresso of resultadoIngressos.rows) {
+        await atribuirCodigo(
+          conexao,
+          ingresso.id,
+          usadosNestaTransacao,
+        );
+      }
+
+      const resultadoDecisao = await conexao.query(
+        `update public.pedidos
+         set status = 'APROVADO',
+             decidido_em = now(),
+             decidido_por = $2,
+             motivo_decisao = null
+         where id = $1
+         returning id, status, decidido_em`,
+        [pedidoId, adminId],
+      );
+
+      await conexao.query('commit');
+      transacaoAberta = false;
+      return resultadoDecisao.rows[0];
+    }
+
+    const resultadoDecisao = await conexao.query(
+      `update public.pedidos
+       set status = 'RECUSADO',
+           decidido_em = now(),
+           decidido_por = $2,
+           motivo_decisao = $3
+       where id = $1
+       returning id, status, decidido_em, motivo_decisao`,
+      [pedidoId, adminId, motivo],
+    );
+
+    await conexao.query('commit');
+    transacaoAberta = false;
+    return resultadoDecisao.rows[0];
+  } catch (erro) {
+    if (transacaoAberta) {
+      await conexao.query('rollback');
+    }
+
+    throw erro;
+  } finally {
+    conexao.release();
+  }
+}
