@@ -36,7 +36,7 @@ Os exemplos de código da implementação anterior, mais abaixo, ainda mostram t
 - Entrada R$ 15; entrada com open bar R$ 35. Open bar não é vendido sozinho: é um adicional à entrada; upgrade após a compra custa R$ 25. O sexo NÃO muda o preço.
 - Menores podem entrar. Open bar só para 18+ na data da festa, servido até 2h.
 - Open bar pode ser adicionado depois da compra por R$ 25, até 30/12.
-- 1 a 5 ingressos por pedido; 150 vagas; cada ingresso tem nome e data de nascimento do participante.
+- 1 a 5 ingressos por pedido e no máximo 5 ingressos ativos por conta; 150 vagas; cada ingresso tem nome e data de nascimento do participante.
 - Pedido sem pagamento expira em 24h; em análise não expira; expirado não é reativado.
 - Admin aprova ou recusa só depois de conferir o extrato.
 - Na aprovação: gerar um código único por ingresso e enviar por e-mail ao comprador.
@@ -137,6 +137,7 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 - **Confirmado no repositório:** migração SQL versionada, interfaces web para login, pedidos, upgrade, administração e portaria, e endpoints de saúde, preços e sessão.
 - **Informado pelo organizador:** projeto e tabelas do Neon foram criados; o novo `JWT_SECRET` foi colocado no `.env` local. Os arquivos `.env` não foram lidos para confirmar valores.
 - **Conexão local atual:** o processo da API foi iniciado com acesso de rede autorizado; `/ready` respondeu `200 { ok: true }` e `/precos` devolveu os três valores cadastrados. O Vite local respondeu `200` em `http://localhost:5173/`. O processo anterior retornava `EACCES` ao tentar abrir conexão TCP com o Neon.
+- **Limite por conta:** cada conta pode manter até cinco ingressos em pedidos aguardando pagamento ainda válidos, em análise ou aprovados. Pedidos expirados, recusados, cancelados e reembolsados deixam de consumir o limite; upgrades de open bar não criam ingresso adicional.
 - **E-mail de verificação:** o acesso ao Neon foi restabelecido (`/ready` respondeu HTTP 200). A causa era `ReferenceError: text is not defined` em `api/src/config/email.js`; corrigi o mapeamento de `texto` para `text`. Após a correção, o SMTP aceitou a mensagem e o organizador confirmou que o e-mail chegou à caixa de entrada.
 - **Conta do organizador:** papel `admin` foi configurado no Neon a pedido do organizador.
 - **Recuperação de senha:** fluxo implementado na API e na tela de login; a migration `003_recuperacao_senha.sql` está aplicada no Neon e foram confirmados a coluna `sessao_versao`, a tabela e o índice. Não há tokens de recuperação pendentes.
@@ -215,6 +216,7 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 - [x] Formulário de upgrade solicita aceite e exibe o valor e Pix retornados pela API
 - [x] Meus pedidos oferece upgrade só em ingresso aprovado sem open bar e sem solicitação ativa
 - [x] Serviço de pedidos valida 1 a 5 ingressos, dados, aceite da política e idade para open bar
+- [x] API limita cada conta a cinco ingressos ativos no total, inclusive entre pedidos diferentes
 - [x] Idade de open bar é verificada pelo Neon com a data configurada da festa, sem data fixa no serviço
 - [x] Controller de pedidos usa a identidade obtida pelo JWT
 - [x] Rotas `POST /pedidos` e `GET /pedidos/meus` protegidas por JWT e montadas no servidor
@@ -303,7 +305,7 @@ A migração cria usuários, preços, configuração, pedidos e ingressos. Tamb�
 
 O banco Pix, a chave e o nome do recebedor começam como `NULL`, sem placeholders. No Neon conectado nesta sessão, os três campos foram configurados diretamente na linha única de `public.configuracao`; os valores não são registrados neste README, no SQL versionado ou no GitHub. Enquanto qualquer campo estiver nulo, a API bloqueia a criação de pedidos com HTTP 503.
 
-O banco reforça as restrições de cada linha, mas as regras entre vários ingressos precisam ser aplicadas pela API: 1 a 5 ingressos por pedido, limite de 150 pessoas com transação e `SELECT ... FOR UPDATE` na configuração, cálculo de preços pela tabela, transições de status autorizadas por papel e baixa em uma operação atômica. A migração não cria usuários admin: após o cadastro do organizador, o papel deve ser alterado diretamente no banco, nunca pelo cliente.
+O banco reforça as restrições de cada linha, mas as regras entre vários ingressos precisam ser aplicadas pela API: 1 a 5 ingressos por pedido, no máximo 5 ingressos ativos por conta, limite de 150 pessoas com transação e `SELECT ... FOR UPDATE` na configuração, cálculo de preços pela tabela, transições de status autorizadas por papel e baixa em uma operação atômica. A migração não cria usuários admin: após o cadastro do organizador, o papel deve ser alterado diretamente no banco, nunca pelo cliente.
 
 ## Snapshot da implementação anterior (referência histórica)
 

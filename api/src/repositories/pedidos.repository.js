@@ -94,6 +94,31 @@ export async function criarPedido({
       };
     });
 
+    const resultadoIngressosAtivos = await conexao.query(
+      `select count(*)::integer as quantidade
+       from public.ingressos as i
+       join public.pedidos as p on p.id = i.pedido_id
+       where p.comprador_id = $1
+         and (
+           p.status in ('APROVADO', 'EM_ANALISE')
+           or (
+             p.status = 'AGUARDANDO_PAGAMENTO'
+             and p.expira_em > now()
+           )
+         )`,
+      [compradorId],
+    );
+
+    const ingressosAtivos = resultadoIngressosAtivos.rows[0].quantidade;
+    const quantidadeAposPedido = ingressosAtivos + ingressosCalculados.length;
+
+    if (quantidadeAposPedido > 5) {
+      throw criarErro(
+        409,
+        `Cada conta pode ter no máximo cinco ingressos ativos. Esta conta já possui ${ingressosAtivos}.`,
+      );
+    }
+
     const totalCentavos = ingressosCalculados.reduce(
       (total, ingresso) =>
         total + Math.round(Number(ingresso.preco) * 100),
