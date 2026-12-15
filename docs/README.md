@@ -134,6 +134,7 @@ VITE_API_URL=http://localhost:3000
 - [x] Controller de reenvio retorna o estado do envio sem expor erro SMTP
 - [x] Rota admin `POST /admin/pedidos/:id/reenviar-email` criada com limite de tentativas
 - [x] Repositório localiza pedidos aprovados sem data de envio registrada
+- [x] Serviço da fila de e-mails pendentes criado
 - [ ] Expor consulta de e-mails pendentes no admin e permitir reenvio pelo painel
 - [x] Repositório SQL de usuários criado com consultas parametrizadas
 - [x] Serviço de autenticação implementado (CPF, senha com bcrypt e JWT de curta duração)
