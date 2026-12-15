@@ -4,6 +4,7 @@ export async function listarPedidosDoComprador(compradorId) {
   const resultado = await db.query(
     `select
        p.id,
+       p.upgrade_ingresso_id,
        p.valor_total,
        case
          when p.status = 'AGUARDANDO_PAGAMENTO'
