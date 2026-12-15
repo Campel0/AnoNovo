@@ -132,7 +132,7 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 - **E-mail de verificação:** o acesso ao Neon foi restabelecido (`/ready` respondeu HTTP 200). A causa era `ReferenceError: text is not defined` em `api/src/config/email.js`; corrigi o mapeamento de `texto` para `text`. Após a correção, o SMTP aceitou a mensagem e o organizador confirmou que o e-mail chegou à caixa de entrada.
 - **Contas de teste:** as duas contas de convidado foram excluídas sem pedidos ou ingressos vinculados. O organizador cadastrou e confirmou uma conta depois; a pedido dele, essa conta também foi removida sem dados vinculados. O Neon está sem usuários para um novo cadastro.
 - **Recuperação de senha:** fluxo implementado na API e na tela de login; a migration `003_recuperacao_senha.sql` está aplicada no Neon e foram confirmados a coluna `sessao_versao`, a tabela e o índice. Não há tokens de recuperação pendentes.
-- **Criação de pedidos:** `/ready` e a tabela de preços estão disponíveis, mas o Neon ainda não tem chave Pix nem nome do recebedor configurados (`NULL`). Essa configuração é obrigatória; a API retorna HTTP 503 com uma mensagem clara até que os dois campos sejam preenchidos.
+- **Pagamento Pix:** chave, banco e recebedor foram configurados na linha de `public.configuracao` do Neon; a verificação confirmou os três campos sem imprimir seus valores. Os três preços estão cadastrados e as vendas estão abertas. Ainda falta confirmar a criação de um pedido na interface.
 - **Ainda não verificado operacionalmente:** configuração dos papéis `admin` e `portaria` no banco, e execução ponta a ponta dos fluxos hospedados.
 - **Pendente:** não há pasta `api/tests` nem script de testes nos `package.json`; a publicação da API e do site ainda não foi confirmada no repositório.
 - **Pendente de segurança:** confirmar a rotação/invalidação de qualquer segredo anteriormente exposto e configurar os segredos no ambiente de produção. Não reutilize credenciais expostas.
@@ -148,6 +148,7 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 - [x] Banco Neon criado e migração inicial aplicada
 - [x] Migration `002_verificacao_email.sql` aplicada e verificada no Neon; coluna, tabela e índice existem e usuários existentes estão marcados como verificados
 - [x] Migration `003_recuperacao_senha.sql` aplicada no Neon; tabela de tokens de recuperação e versão de sessão verificadas
+- [x] Migration `004_banco_pix.sql` aplicada no Neon; banco Pix exibido junto ao recebedor e à chave nas telas de compra e upgrade
 - [x] Dependências base da autenticação instaladas (`bcryptjs`, `jose`, `zod`, `express-rate-limit`, `helmet`)
 - [x] Nodemailer instalado na API para envio transacional pelo Gmail SMTP
 - [x] Cadastro exige confirmação de e-mail; confirmação por token de uso único com expiração e reenvio genérico limitado, acessível na tela de login sem depender da senha
@@ -282,11 +283,11 @@ Os PDFs de arquitetura, requisitos e divulgação são documentos anteriores e a
 
 ## Migrações SQL (Neon)
 
-A fonte de verdade do esquema são os arquivos em `database/migrations/`, executados em ordem numérica. `001_inicial.sql` cria as tabelas em um Neon novo e vazio; `002_verificacao_email.sql` adiciona confirmação de e-mail; `003_recuperacao_senha.sql` adiciona tokens de recuperação e versão de sessão. No Neon conectado nesta sessão, as migrations `002` e `003` foram aplicadas e verificadas. Em um banco novo, aplique `001`, `002` e `003` nessa ordem; não execute `001` em um banco que já tenha as tabelas do aplicativo. A migration `002` trata contas existentes como verificadas (`email_verificado_em = criado_em`) para preservar o acesso.
+A fonte de verdade do esquema são os arquivos em `database/migrations/`, executados em ordem numérica. `001_inicial.sql` cria as tabelas em um Neon novo e vazio; `002_verificacao_email.sql` adiciona confirmação de e-mail; `003_recuperacao_senha.sql` adiciona tokens de recuperação e versão de sessão; `004_banco_pix.sql` adiciona o banco aos dados de pagamento e valida o conjunto recebedor/banco/chave. No Neon conectado nesta sessão, as migrations `002`, `003` e `004` foram aplicadas e verificadas. Em um banco novo, aplique `001` a `004` nessa ordem; não execute `001` em um banco que já tenha as tabelas do aplicativo. A migration `002` trata contas existentes como verificadas (`email_verificado_em = criado_em`) para preservar o acesso.
 
 A migração cria usuários, preços, configuração, pedidos e ingressos. Também registra os horários da festa, bloqueia open bar para menores de 18 anos na data do evento, exige o registro explícito da versão da política aceita, impede baixa inconsistente e mantém histórico de decisões e reembolsos. Os estados `CANCELADO` e `REEMBOLSADO` cobrem as exceções previstas na política.
 
-O valor e a chave Pix começam como `NULL`, sem placeholders. No Neon conectado nesta sessão, `chave_pix` e `recebedor_pix` ainda estão nulos. A chave Pix do organizador foi informada, mas é preciso preencher também o nome que deve aparecer como recebedor. Esses dados devem ser configurados diretamente na linha única de `public.configuracao` no Neon; nunca coloque a chave no SQL versionado ou no GitHub. Enquanto qualquer campo estiver nulo, a API bloqueia a criação de pedidos com HTTP 503.
+O banco Pix, a chave e o nome do recebedor começam como `NULL`, sem placeholders. No Neon conectado nesta sessão, os três campos foram configurados diretamente na linha única de `public.configuracao`; os valores não são registrados neste README, no SQL versionado ou no GitHub. Enquanto qualquer campo estiver nulo, a API bloqueia a criação de pedidos com HTTP 503.
 
 O banco reforça as restrições de cada linha, mas as regras entre vários ingressos precisam ser aplicadas pela API: 1 a 5 ingressos por pedido, limite de 150 pessoas com transação e `SELECT ... FOR UPDATE` na configuração, cálculo de preços pela tabela, transições de status autorizadas por papel e baixa em uma operação atômica. A migração não cria usuários admin: após o cadastro do organizador, o papel deve ser alterado diretamente no banco, nunca pelo cliente.
 

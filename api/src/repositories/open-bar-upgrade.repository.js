@@ -22,6 +22,7 @@ export async function criarUpgradeOpenBar({
       `select
          c.chave_pix,
          c.recebedor_pix,
+         c.banco_pix,
          c.vendas_ate > now() as vendas_abertas,
          c.data_festa,
          p.valor as preco_open_bar
@@ -37,7 +38,11 @@ export async function criarUpgradeOpenBar({
       throw criarErro(503, 'A configuração do open bar não está disponível.');
     }
 
-    if (!configuracao.chave_pix || !configuracao.recebedor_pix) {
+    if (
+      !configuracao.chave_pix
+      || !configuracao.recebedor_pix
+      || !configuracao.banco_pix
+    ) {
       throw criarErro(503, 'O pagamento ainda não está configurado.');
     }
 
@@ -113,6 +118,7 @@ export async function criarUpgradeOpenBar({
       pagamento: {
         recebedor: configuracao.recebedor_pix,
         chavePix: configuracao.chave_pix,
+        banco: configuracao.banco_pix,
       },
     };
   } catch (erro) {

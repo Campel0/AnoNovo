@@ -142,7 +142,10 @@ export default function MeusPedidos() {
                   {formatarData(pedido.expira_em)}.
                 </p>
                 <p>Recebedor: {pedido.recebedor_pix}</p>
-                <p className="break-all font-mono">{pedido.chave_pix}</p>
+                <p>Banco: {pedido.banco_pix}</p>
+                <p className="break-all font-mono">
+                  Chave Pix: {pedido.chave_pix}
+                </p>
                 <p className="text-sm">
                   Avise somente depois de realizar a transferência. O aviso não
                   aprova o pedido; o pagamento será conferido manualmente.

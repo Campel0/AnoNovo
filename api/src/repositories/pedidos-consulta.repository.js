@@ -27,6 +27,12 @@ export async function listarPedidosDoComprador(compradorId) {
          then c.chave_pix
          else null
        end as chave_pix,
+       case
+         when p.status = 'AGUARDANDO_PAGAMENTO'
+          and p.expira_em > now()
+         then c.banco_pix
+         else null
+       end as banco_pix,
        coalesce(
          json_agg(
            json_build_object(
@@ -48,7 +54,7 @@ export async function listarPedidosDoComprador(compradorId) {
        on i.pedido_id = p.id
        or i.id = p.upgrade_ingresso_id
      where p.comprador_id = $1
-     group by p.id, c.recebedor_pix, c.chave_pix
+     group by p.id, c.recebedor_pix, c.chave_pix, c.banco_pix
      order by p.criado_em desc`,
     [compradorId],
   );

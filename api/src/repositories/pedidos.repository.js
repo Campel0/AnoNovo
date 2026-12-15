@@ -34,6 +34,7 @@ export async function criarPedido({
          capacidade,
          chave_pix,
          recebedor_pix,
+         banco_pix,
          vendas_ate > now() as vendas_abertas
        from public.configuracao
        where id is true
@@ -46,7 +47,11 @@ export async function criarPedido({
       throw criarErro(503, 'A configuração da festa não está disponível.');
     }
 
-    if (!configuracao.chave_pix || !configuracao.recebedor_pix) {
+    if (
+      !configuracao.chave_pix
+      || !configuracao.recebedor_pix
+      || !configuracao.banco_pix
+    ) {
       throw criarErro(503, 'O pagamento ainda não está configurado.');
     }
 
@@ -158,6 +163,7 @@ export async function criarPedido({
       pagamento: {
         recebedor: configuracao.recebedor_pix,
         chavePix: configuracao.chave_pix,
+        banco: configuracao.banco_pix,
       },
     };
   } catch (erro) {

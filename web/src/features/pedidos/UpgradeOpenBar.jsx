@@ -49,7 +49,8 @@ export default function UpgradeOpenBar({ ingresso, onCriado }) {
           .
         </p>
         <p>Recebedor: {pagamento.recebedor}</p>
-        <p className="break-all font-mono">{pagamento.chavePix}</p>
+        <p>Banco: {pagamento.banco}</p>
+        <p className="break-all font-mono">Chave Pix: {pagamento.chavePix}</p>
         <p className="text-sm">
           O upgrade aguarda pagamento e conferência. O open bar só será
           habilitado após a aprovação.
