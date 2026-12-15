@@ -130,8 +130,8 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 - **Informado pelo organizador:** projeto e tabelas do Neon foram criados; o novo `JWT_SECRET` foi colocado no `.env` local. Os arquivos `.env` não foram lidos para confirmar valores.
 - **Verificado nesta sessão:** `/ready` respondeu `200` com `{ ok: true }`, confirmando conexão da API local ao Neon. O código ativo usa Nodemailer e não usa Supabase Auth/SMTP.
 - **E-mail de verificação:** o acesso ao Neon foi restabelecido (`/ready` respondeu HTTP 200). A causa era `ReferenceError: text is not defined` em `api/src/config/email.js`; corrigi o mapeamento de `texto` para `text`. Após a correção, o SMTP aceitou a mensagem e o organizador confirmou que o e-mail chegou à caixa de entrada.
-- **Contas de teste:** a pedido do organizador, as duas contas com papel `convidado` foram excluídas do Neon. Não havia pedidos nem ingressos vinculados; os tokens de verificação também foram removidos. Em seguida, o organizador cadastrou e confirmou uma nova conta.
-- **Recuperação de senha:** fluxo implementado na API e na tela de login; a migration `003_recuperacao_senha.sql` está aplicada no Neon e foram confirmados a coluna `sessao_versao`, a tabela e o índice. O Neon tem uma conta cadastrada e nenhum token de recuperação pendente.
+- **Contas de teste:** as duas contas de convidado foram excluídas sem pedidos ou ingressos vinculados. O organizador cadastrou e confirmou uma conta depois; a pedido dele, essa conta também foi removida sem dados vinculados. O Neon está sem usuários para um novo cadastro.
+- **Recuperação de senha:** fluxo implementado na API e na tela de login; a migration `003_recuperacao_senha.sql` está aplicada no Neon e foram confirmados a coluna `sessao_versao`, a tabela e o índice. Não há tokens de recuperação pendentes.
 - **Ainda não verificado operacionalmente:** configuração dos papéis `admin` e `portaria` no banco, e execução ponta a ponta dos fluxos hospedados.
 - **Pendente:** não há pasta `api/tests` nem script de testes nos `package.json`; a publicação da API e do site ainda não foi confirmada no repositório.
 - **Pendente de segurança:** confirmar a rotação/invalidação de qualquer segredo anteriormente exposto e configurar os segredos no ambiente de produção. Não reutilize credenciais expostas.
@@ -272,7 +272,7 @@ Foram lidos os arquivos versionados de configuração, servidor, rotas, controll
 
 - Não há pasta `api/tests` nem script de testes nos `package.json`; regras de idade, vagas, concorrência, papéis, e-mail e check-in ainda precisam de testes automatizados e teste ponta a ponta.
 - A migration `002_verificacao_email.sql` foi confirmada no Neon conectado nesta sessão: a coluna, a tabela e o índice existem, e não há usuários existentes sem a marca de verificação.
-- Não foram impressos valores de `.env`. Uma execução anterior da API teve falha de acesso ao Neon (`EACCES`); após reiniciar o processo, `/ready` respondeu HTTP 200. O envio inicialmente falhava por `ReferenceError: text is not defined`; corrigi o mapeamento em `api/src/config/email.js`. O SMTP aceitou a mensagem e o organizador confirmou o recebimento. Por solicitação, excluí as duas contas de teste (ambas convidadas), sem pedidos ou ingressos vinculados; depois o organizador criou uma nova conta. A migration `003` está aplicada e o fluxo de recuperação já está disponível.
+- Não foram impressos valores de `.env`. Uma execução anterior da API teve falha de acesso ao Neon (`EACCES`); após reiniciar o processo, `/ready` respondeu HTTP 200. O envio inicialmente falhava por `ReferenceError: text is not defined`; corrigi o mapeamento em `api/src/config/email.js`. O SMTP aceitou a mensagem e o organizador confirmou o recebimento. Por solicitação, as contas de teste e a conta recém-cadastrada foram removidas, sem pedidos ou ingressos vinculados. A migration `003` está aplicada e o fluxo de recuperação já está disponível.
 
 ## Documentos anteriores
 
