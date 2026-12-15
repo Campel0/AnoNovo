@@ -125,6 +125,7 @@ VITE_API_URL=http://localhost:3000
 - [x] Migração inicial do Neon versionada em `database/migrations/001_inicial.sql`
 - [x] Banco Neon criado e migração inicial aplicada
 - [x] Dependências base da autenticação instaladas (`bcryptjs`, `jose`, `zod`, `express-rate-limit`, `helmet`)
+- [x] Nodemailer instalado na API para envio transacional pelo Gmail SMTP
 - [x] Repositório SQL de usuários criado com consultas parametrizadas
 - [x] Serviço de autenticação implementado (CPF, senha com bcrypt e JWT de curta duração)
 - [x] Controller de cadastro e login criado
