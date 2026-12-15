@@ -6,11 +6,23 @@ import {
   obterToken,
 } from './lib/api.js';
 
+const NOMES_PRECOS = {
+  entrada: 'Entrada',
+  open_bar: 'Open bar',
+  combo: 'Entrada + open bar',
+};
+
+const formatarPreco = new Intl.NumberFormat('pt-BR', {
+  style: 'currency',
+  currency: 'BRL',
+});
+
 export default function App() {
   const [autenticado, setAutenticado] = useState(
     () => Boolean(obterToken()),
   );
   const [usuario, setUsuario] = useState(null);
+  const [precos, setPrecos] = useState([]);
   const [carregando, setCarregando] = useState(
     () => Boolean(obterToken()),
   );
@@ -19,17 +31,22 @@ export default function App() {
   useEffect(() => {
     if (!autenticado) {
       setUsuario(null);
+      setPrecos([]);
       setCarregando(false);
       return;
     }
 
     let ativo = true;
 
-    api('/me')
-      .then((dados) => {
-        if (ativo) setUsuario(dados);
-      })
-      .catch((falha) => {
+    async function carregarConta() {
+      setCarregando(true);
+      setErro('');
+
+      try {
+        const dadosUsuario = await api('/me');
+
+        if (ativo) setUsuario(dadosUsuario);
+      } catch (falha) {
         if (!ativo) return;
 
         if (falha.status === 401) {
@@ -40,10 +57,32 @@ export default function App() {
         }
 
         setErro(falha.message);
-      })
-      .finally(() => {
+      } finally {
         if (ativo) setCarregando(false);
-      });
+      }
+    }
+
+    async function carregarPrecos() {
+      try {
+        const dadosPrecos = await api('/precos');
+
+        if (ativo) setPrecos(dadosPrecos);
+      } catch (falha) {
+        if (!ativo) return;
+
+        if (falha.status === 401) {
+          limparSessao();
+          setAutenticado(false);
+          setUsuario(null);
+          return;
+        }
+
+        setErro(falha.message);
+      }
+    }
+
+    carregarConta();
+    carregarPrecos();
 
     return () => {
       ativo = false;
@@ -60,6 +99,7 @@ export default function App() {
   function sair() {
     limparSessao();
     setUsuario(null);
+    setPrecos([]);
     setErro('');
     setAutenticado(false);
   }
@@ -73,22 +113,47 @@ export default function App() {
   }
 
   return (
-    <main className="p-4">
-      {erro ? (
-        <p role="alert" className="text-red-700">
-          {erro}
-        </p>
-      ) : (
-        <p>
-          {usuario
-            ? `Você entrou como ${usuario.nome} (${usuario.email}).`
-            : 'Não foi possível carregar sua conta.'}
-        </p>
-      )}
+    <main className="mx-auto max-w-2xl space-y-6 p-4">
+      <header className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold">Ingressos de Ano Novo</h1>
+          <p className="mt-2">
+            {usuario
+              ? `Olá, ${usuario.nome}.`
+              : 'Sua conta foi carregada.'}
+          </p>
+        </div>
 
-      <button onClick={sair} className="mt-3 underline">
-        Sair
-      </button>
+        <button onClick={sair} className="underline">
+          Sair
+        </button>
+      </header>
+
+      <section>
+        <h2 className="mb-3 text-xl font-semibold">Preços</h2>
+
+        {erro && (
+          <p role="alert" className="mb-3 text-red-700">
+            {erro}
+          </p>
+        )}
+
+        {precos.length === 0 ? (
+          <p>Os preços não estão disponíveis no momento.</p>
+        ) : (
+          <ul className="space-y-2">
+            {precos.map((preco) => (
+              <li
+                key={preco.item}
+                className="flex justify-between rounded border p-3"
+              >
+                <span>{NOMES_PRECOS[preco.item] || preco.item}</span>
+                <strong>{formatarPreco.format(Number(preco.valor))}</strong>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </main>
   );
 }

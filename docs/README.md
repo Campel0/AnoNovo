@@ -135,6 +135,7 @@ VITE_API_URL=http://localhost:3000
 - [x] Formulário de cadastro/login da interface conectado a `/auth/cadastro` e `/auth/login`
 - [x] Estado de sessão do front-end migrado para o JWT da API; `/me` valida a sessão ao abrir a aplicação
 - [x] Cadastro e login próprios integrados entre interface e API
+- [x] Tela autenticada mostra os preços consultados da API
 - [ ] Organizar a API em camadas
 - [ ] Pedido, pagamento, painel admin, códigos e e-mail
 - [ ] Portaria, open bar pós-compra, testes, publicação
