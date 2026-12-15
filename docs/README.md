@@ -137,7 +137,8 @@ VITE_API_URL=http://localhost:3000
 - [x] Cadastro e login próprios integrados entre interface e API
 - [x] Tela autenticada mostra os preços consultados da API
 - [x] Repositório de pedidos grava pedido e ingressos em transação, calcula preços no Neon e reserva vagas com bloqueio da configuração
-- [ ] Validação, rota e interface de criação de pedidos
+- [x] Serviço de pedidos valida 1 a 5 ingressos, dados, aceite da política e idade para open bar
+- [ ] Rota e interface de criação de pedidos
 - [ ] Organizar a API em camadas
 - [ ] Pedido, pagamento, painel admin, códigos e e-mail
 - [ ] Portaria, open bar pós-compra, testes, publicação
