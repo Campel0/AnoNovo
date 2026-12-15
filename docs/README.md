@@ -127,8 +127,9 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 - **Confirmado no repositório:** migração SQL versionada, interfaces web para login, pedidos, upgrade, administração e portaria, e endpoints de saúde, preços e sessão.
 - **Informado pelo organizador:** projeto e tabelas do Neon foram criados; o novo `JWT_SECRET` foi colocado no `.env` local. Os arquivos `.env` não foram lidos para confirmar valores.
 - **Verificado nesta sessão:** `/ready` respondeu `200` com `{ ok: true }`, confirmando conexão da API local ao Neon. O código ativo usa Nodemailer e não usa Supabase Auth/SMTP.
-- **E-mail de verificação:** o acesso ao Neon foi restabelecido (`/ready` respondeu HTTP 200). A causa era `ReferenceError: text is not defined` em `api/src/config/email.js`; o serviço recebia o conteúdo como `texto`, mas passava uma variável `text` inexistente ao Nodemailer. Corrigi para `text: texto`. Após a correção, o reenvio respondeu HTTP 202 e o terminal registrou **“E-mail de verificação aceito pelo transporte SMTP.”** Isso confirma que o Gmail SMTP aceitou a mensagem para envio; a chegada à caixa de entrada/spam ainda depende de confirmação do destinatário. `WEB_URL` e `SMTP_HOST` usam padrões válidos quando ausentes.
-- **Ainda não verificado operacionalmente:** entrega de uma mensagem real na caixa de entrada, configuração dos papéis `admin` e `portaria` no banco, e execução ponta a ponta dos fluxos hospedados.
+- **E-mail de verificação:** o acesso ao Neon foi restabelecido (`/ready` respondeu HTTP 200). A causa era `ReferenceError: text is not defined` em `api/src/config/email.js`; corrigi o mapeamento de `texto` para `text`. Após a correção, o SMTP aceitou a mensagem e o organizador confirmou que o e-mail chegou à caixa de entrada.
+- **Contas de teste:** a pedido do organizador, as duas contas com papel `convidado` foram excluídas do Neon. Não havia pedidos nem ingressos vinculados; os tokens de verificação também foram removidos. O banco ficou sem usuários para repetir o cadastro.
+- **Ainda não verificado operacionalmente:** configuração dos papéis `admin` e `portaria` no banco, e execução ponta a ponta dos fluxos hospedados.
 - **Pendente:** não há pasta `api/tests` nem script de testes nos `package.json`; a publicação da API e do site ainda não foi confirmada no repositório.
 - **Pendente de segurança:** confirmar a rotação/invalidação de qualquer segredo anteriormente exposto e configurar os segredos no ambiente de produção. Não reutilize credenciais expostas.
 
@@ -263,7 +264,7 @@ Foram lidos os arquivos versionados de configuração, servidor, rotas, controll
 
 - Não há pasta `api/tests` nem script de testes nos `package.json`; regras de idade, vagas, concorrência, papéis, e-mail e check-in ainda precisam de testes automatizados e teste ponta a ponta.
 - A migration `002_verificacao_email.sql` foi confirmada no Neon conectado nesta sessão: a coluna, a tabela e o índice existem, e não há usuários existentes sem a marca de verificação.
-- Não foram impressos valores de `.env`. Uma execução anterior da API teve falha de acesso ao Neon (`EACCES`), mas o processo reiniciado passou a responder `/ready` com HTTP 200. A tentativa seguinte revelou `ReferenceError: text is not defined`; corrigi o mapeamento em `api/src/config/email.js`. Após a correção, Nodemailer registrou que o transporte SMTP aceitou a mensagem. Ainda falta o destinatário confirmar que ela chegou à caixa de entrada ou spam; a API não acompanha a entrega final.
+- Não foram impressos valores de `.env`. Uma execução anterior da API teve falha de acesso ao Neon (`EACCES`); após reiniciar o processo, `/ready` respondeu HTTP 200. O envio inicialmente falhava por `ReferenceError: text is not defined`; corrigi o mapeamento em `api/src/config/email.js`. O SMTP aceitou a mensagem e o organizador confirmou o recebimento. Por solicitação, excluí do Neon as duas contas de teste (ambas convidadas), sem pedidos ou ingressos vinculados; não há usuários nem tokens de verificação restantes, para que o cadastro possa ser repetido.
 
 ## Documentos anteriores
 
