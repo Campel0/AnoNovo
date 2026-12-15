@@ -84,7 +84,7 @@ AnoNovo/
 | GET /me                                                                                     | Logado    |
 | POST /pedidos, GET /pedidos/meus, POST /pedidos/:id/pagamento                               | Convidado |
 | POST /ingressos/:id/open-bar                                                                | Convidado |
-| GET /admin/pedidos, POST /admin/pedidos/:id/decisao, POST /admin/pedidos/:id/reenviar-email | Admin     |
+| GET /admin/pedidos, GET /admin/pedidos/ingressos-aprovados, POST /admin/pedidos/:id/decisao, POST /admin/pedidos/:id/reenviar-email | Admin |
 | GET /portaria/ingressos/:codigo, POST /portaria/ingressos/:codigo/baixa                     | Portaria  |
 
 ## Requisitos de segurança
@@ -140,9 +140,11 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 - **Limite por conta:** cada conta pode manter até cinco ingressos em pedidos aguardando pagamento ainda válidos, em análise ou aprovados. Pedidos expirados, recusados, cancelados e reembolsados deixam de consumir o limite; upgrades de open bar não criam ingresso adicional.
 - **E-mail de verificação:** o acesso ao Neon foi restabelecido (`/ready` respondeu HTTP 200). A causa era `ReferenceError: text is not defined` em `api/src/config/email.js`; corrigi o mapeamento de `texto` para `text`. Após a correção, o SMTP aceitou a mensagem e o organizador confirmou que o e-mail chegou à caixa de entrada.
 - **Conta do organizador:** papel `admin` foi configurado no Neon a pedido do organizador.
+- **Ingressos da conta do organizador:** a pedido, os ingressos vinculados à conta foram removidos para liberar capacidade; o papel `admin` e os pedidos aprovados como histórico financeiro foram preservados. O upgrade pendente e não pago que dependia de um desses ingressos foi cancelado.
+- **Painel administrativo:** foi adicionada uma lista de ingressos aprovados com participante, código, estado de uso e nome/e-mail do comprador; CPF não é exposto.
 - **Recuperação de senha:** fluxo implementado na API e na tela de login; a migration `003_recuperacao_senha.sql` está aplicada no Neon e foram confirmados a coluna `sessao_versao`, a tabela e o índice. Não há tokens de recuperação pendentes.
 - **Pagamento Pix:** chave, banco e recebedor foram configurados na linha de `public.configuracao` do Neon; a grafia do recebedor foi corrigida e verificada sem imprimir o nome ou a chave. Os três preços estão cadastrados e as vendas estão abertas. As telas agora exibem botão para copiar a chave Pix. Ainda falta confirmar a criação de um pedido na interface.
-- **Ainda não verificado operacionalmente:** execução ponta a ponta dos fluxos hospedados. Para voltar a revisar pedidos, o papel da conta do organizador precisará retornar a `admin` ou outra conta admin deverá ser configurada.
+- **Ainda não verificado operacionalmente:** execução ponta a ponta dos fluxos hospedados. A conta do organizador já está como `admin` e pode revisar os pedidos.
 - **Pendente:** não há pasta `api/tests` nem script de testes nos `package.json`; a publicação da API e do site ainda não foi confirmada no repositório.
 - **Pendente de segurança:** confirmar a rotação/invalidação de qualquer segredo anteriormente exposto e configurar os segredos no ambiente de produção. Não reutilize credenciais expostas.
 
@@ -217,6 +219,7 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 - [x] Meus pedidos oferece upgrade só em ingresso aprovado sem open bar e sem solicitação ativa
 - [x] Serviço de pedidos valida 1 a 5 ingressos, dados, aceite da política e idade para open bar
 - [x] API limita cada conta a cinco ingressos ativos no total, inclusive entre pedidos diferentes
+- [x] Painel admin lista todos os ingressos aprovados com dados básicos do comprador e situação do check-in
 - [x] Idade de open bar é verificada pelo Neon com a data configurada da festa, sem data fixa no serviço
 - [x] Controller de pedidos usa a identidade obtida pelo JWT
 - [x] Rotas `POST /pedidos` e `GET /pedidos/meus` protegidas por JWT e montadas no servidor

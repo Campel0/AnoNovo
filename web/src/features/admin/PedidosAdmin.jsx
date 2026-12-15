@@ -15,6 +15,7 @@ function formatarData(data) {
 export default function PedidosAdmin() {
   const [pedidos, setPedidos] = useState([]);
   const [emailsPendentes, setEmailsPendentes] = useState([]);
+  const [ingressosAprovados, setIngressosAprovados] = useState([]);
   const [motivos, setMotivos] = useState({});
   const [carregando, setCarregando] = useState(true);
   const [enviandoId, setEnviandoId] = useState(null);
@@ -30,14 +31,16 @@ export default function PedidosAdmin() {
       setErro('');
 
       try {
-        const [filaAnalise, filaEmail] = await Promise.all([
+        const [filaAnalise, filaEmail, listaIngressosAprovados] = await Promise.all([
           api('/admin/pedidos'),
           api('/admin/pedidos/emails-pendentes'),
+          api('/admin/pedidos/ingressos-aprovados'),
         ]);
 
         if (ativo) {
           setPedidos(filaAnalise);
           setEmailsPendentes(filaEmail);
+          setIngressosAprovados(listaIngressosAprovados);
         }
       } catch (falha) {
         if (ativo) setErro(falha.message);
@@ -252,6 +255,60 @@ export default function PedidosAdmin() {
             </button>
           </article>
         ))}
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <div>
+            <h3 className="text-lg font-semibold">Ingressos aprovados</h3>
+            <p className="text-sm text-slate-600">
+              Lista de participantes, códigos e dados de contato do comprador.
+            </p>
+          </div>
+          <strong>{ingressosAprovados.length} ingressos</strong>
+        </div>
+
+        {!carregando && !erro && ingressosAprovados.length === 0 && (
+          <p>Não há ingressos aprovados no momento.</p>
+        )}
+
+        <div className="grid gap-3 sm:grid-cols-2">
+          {ingressosAprovados.map((ingresso) => (
+            <article key={ingresso.id} className="space-y-2 rounded border p-4">
+              <header>
+                <h4 className="font-semibold">{ingresso.ingresso_nome}</h4>
+                <p className="text-sm text-slate-600">
+                  Comprador: {ingresso.comprador_nome}
+                </p>
+                <p className="break-all text-sm">
+                  <a href={`mailto:${ingresso.comprador_email}`}>
+                    {ingresso.comprador_email}
+                  </a>
+                </p>
+              </header>
+              <p>
+                Entrada incluída{ingresso.open_bar ? ' + open bar' : ''}
+                {' — '}
+                {formatarPreco.format(Number(ingresso.preco_cobrado))}
+              </p>
+              <p>
+                Código:{' '}
+                {ingresso.codigo
+                  ? <code className="font-bold">{ingresso.codigo}</code>
+                  : 'ainda não emitido'}
+              </p>
+              <p className="text-sm text-slate-600">
+                Pedido {ingresso.pedido_id.slice(0, 8)} · aprovado em{' '}
+                {formatarData(ingresso.decidido_em)}
+              </p>
+              <p className="text-sm font-medium">
+                {ingresso.usado_em
+                  ? `Entrada utilizada em ${formatarData(ingresso.usado_em)}`
+                  : 'Entrada ainda não utilizada'}
+              </p>
+            </article>
+          ))}
+        </div>
       </section>
     </section>
   );

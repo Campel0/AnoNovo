@@ -35,3 +35,26 @@ export async function listarPedidosEmAnalise() {
 
   return resultado.rows;
 }
+
+export async function listarIngressosAprovados() {
+  const resultado = await db.query(
+    `select
+       i.id,
+       i.nome as ingresso_nome,
+       i.codigo,
+       i.open_bar,
+       i.preco_cobrado,
+       i.usado_em,
+       p.id as pedido_id,
+       p.decidido_em,
+       u.nome as comprador_nome,
+       u.email as comprador_email
+     from public.ingressos as i
+     join public.pedidos as p on p.id = i.pedido_id
+     join public.usuarios as u on u.id = p.comprador_id
+     where p.status = 'APROVADO'
+     order by p.decidido_em desc, i.nome asc`,
+  );
+
+  return resultado.rows;
+}

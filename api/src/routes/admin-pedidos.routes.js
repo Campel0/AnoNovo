@@ -7,6 +7,7 @@ import {
   listarPedidosSemEmail,
 } from '../controllers/admin-email.controller.js';
 import {
+  listarIngressosAprovados,
   listarPedidosEmAnalise,
 } from '../controllers/admin-pedidos.controller.js';
 import {
@@ -42,6 +43,7 @@ const limitarReenvio = criarLimitador(
 router.use(exigirLogin, exigirPapel('admin'));
 
 router.get('/', listarPedidosEmAnalise);
+router.get('/ingressos-aprovados', listarIngressosAprovados);
 router.get('/emails-pendentes', listarPedidosSemEmail);
 router.post('/:id/decisao', limitarDecisao, decidirPedido);
 router.post('/:id/reenviar-email', limitarReenvio, reenviarEmail);
