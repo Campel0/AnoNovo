@@ -170,6 +170,7 @@ VITE_API_URL=http://localhost:3000
 - [x] Formulário de upgrade solicita aceite e exibe o valor e Pix retornados pela API
 - [x] Meus pedidos oferece upgrade só em ingresso aprovado sem open bar e sem solicitação ativa
 - [x] Serviço de pedidos valida 1 a 5 ingressos, dados, aceite da política e idade para open bar
+- [x] Idade de open bar é verificada pelo Neon com a data configurada da festa, sem data fixa no serviço
 - [x] Controller de pedidos usa a identidade obtida pelo JWT
 - [x] Rotas `POST /pedidos` e `GET /pedidos/meus` protegidas por JWT e montadas no servidor
 - [x] Formulário de criação de pedido criado com até cinco ingressos, aceite da política e instruções Pix

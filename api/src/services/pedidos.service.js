@@ -47,11 +47,6 @@ function dataNascimentoValida(data) {
   return dataNormalizada === data && data <= hojeEmSaoPaulo();
 }
 
-function maiorDeDezoitoNaFesta(dataNascimento) {
-  // A festa acontece em 31/12/2026.
-  return dataNascimento <= '2008-12-31';
-}
-
 const esquemaPedido = z.object({
   ingressos: z
     .array(
@@ -85,19 +80,6 @@ export async function criarPedido({ compradorId, dados }) {
       400,
       'Confira os dados do pedido.',
       detalhesValidacao(validacao.error),
-    );
-  }
-
-  const temOpenBarParaMenor = validacao.data.ingressos.some(
-    (ingresso) =>
-      ingresso.tipo !== 'entrada' &&
-      !maiorDeDezoitoNaFesta(ingresso.dataNascimento),
-  );
-
-  if (temOpenBarParaMenor) {
-    throw criarErro(
-      400,
-      'Open bar exige 18 anos completos na data da festa.',
     );
   }
 
