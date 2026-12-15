@@ -166,7 +166,8 @@ VITE_API_URL=http://localhost:3000
 - [x] Estado de sessão do front-end migrado para o JWT da API; `/me` valida a sessão ao abrir a aplicação
 - [x] Cadastro e login próprios integrados entre interface e API
 - [x] Tela autenticada mostra os preços consultados da API
-- [x] Repositório de pedidos grava pedido e ingressos em transação, calcula preços no Neon e reserva vagas com bloqueio da configuração
+- [x] Repositório de pedidos grava pedido e ingressos em transação, calcula preços no Neon e reserva vagas com bloqueio da configuração; rollback só ocorre após BEGIN e preserva o erro original
+- [x] Repositório da portaria mantém busca e baixa atômica de ingressos aprovados
 - [x] Formulário de upgrade solicita aceite e exibe o valor e Pix retornados pela API
 - [x] Meus pedidos oferece upgrade só em ingresso aprovado sem open bar e sem solicitação ativa
 - [x] Serviço de pedidos valida 1 a 5 ingressos, dados, aceite da política e idade para open bar

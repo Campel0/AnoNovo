@@ -22,9 +22,11 @@ export async function criarPedido({
   versaoPolitica,
 }) {
   const conexao = await db.connect();
+  let transacaoAberta = false;
 
   try {
     await conexao.query('begin');
+    transacaoAberta = true;
 
     const resultadoConfiguracao = await conexao.query(
       `select
@@ -149,6 +151,7 @@ export async function criarPedido({
     }
 
     await conexao.query('commit');
+    transacaoAberta = false;
 
     return {
       pedido,
@@ -158,7 +161,13 @@ export async function criarPedido({
       },
     };
   } catch (erro) {
-    await conexao.query('rollback');
+    if (transacaoAberta) {
+      try {
+        await conexao.query('rollback');
+      } catch {
+        // Preserva o erro que causou a falha da transação.
+      }
+    }
 
     if (erro.code === '23514') {
       throw criarErro(
