@@ -43,7 +43,9 @@ export async function listarPedidosDoComprador(compradorId) {
        ) as ingressos
      from public.pedidos as p
      join public.configuracao as c on c.id is true
-     left join public.ingressos as i on i.pedido_id = p.id
+     left join public.ingressos as i
+       on i.pedido_id = p.id
+       or i.id = p.upgrade_ingresso_id
      where p.comprador_id = $1
      group by p.id, c.recebedor_pix, c.chave_pix
      order by p.criado_em desc`,

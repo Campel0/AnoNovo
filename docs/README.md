@@ -170,6 +170,7 @@ VITE_API_URL=http://localhost:3000
 - [x] Formulário de criação de pedido criado com até cinco ingressos, aceite da política e instruções Pix
 - [x] Formulário integrado à tela autenticada com os preços carregados pela API
 - [x] Repositório de leitura lista somente pedidos do comprador, com códigos e dados Pix quando aplicável
+- [x] Listagem de pedidos associa upgrade ao ingresso original sem duplicar código
 - [x] Serviço de consulta dos pedidos criado
 - [x] Controller de consulta usa a identidade JWT do comprador
 - [x] Componente lista pedidos, status, dados de pagamento pendente e códigos liberados
