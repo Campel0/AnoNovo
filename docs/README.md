@@ -155,7 +155,8 @@ VITE_API_URL=http://localhost:3000
 - [x] Middleware de autorização por papel criado; papel vem do usuário carregado pelo JWT no Neon
 - [x] Repositório administrativo lista pedidos em análise e dados necessários para conferir o pagamento
 - [x] Serviço da fila administrativa criado
-- [ ] Criar controller, rota protegida para admin e painel para decisão manual
+- [x] Controller da fila administrativa criado
+- [ ] Criar rota protegida para admin e painel para decisão manual
 - [ ] Organizar a API em camadas
 - [ ] Pedido, pagamento, painel admin, códigos e e-mail
 - [ ] Portaria, open bar pós-compra, testes, publicação
