@@ -16,6 +16,7 @@ export default function PedidosAdmin() {
   const [pedidos, setPedidos] = useState([]);
   const [emailsPendentes, setEmailsPendentes] = useState([]);
   const [ingressosAprovados, setIngressosAprovados] = useState([]);
+  const [valorArrecadado, setValorArrecadado] = useState(0);
   const [motivos, setMotivos] = useState({});
   const [carregando, setCarregando] = useState(true);
   const [enviandoId, setEnviandoId] = useState(null);
@@ -31,7 +32,7 @@ export default function PedidosAdmin() {
       setErro('');
 
       try {
-        const [filaAnalise, filaEmail, listaIngressosAprovados] = await Promise.all([
+        const [filaAnalise, filaEmail, resumoAprovados] = await Promise.all([
           api('/admin/pedidos'),
           api('/admin/pedidos/emails-pendentes'),
           api('/admin/pedidos/ingressos-aprovados'),
@@ -40,7 +41,8 @@ export default function PedidosAdmin() {
         if (ativo) {
           setPedidos(filaAnalise);
           setEmailsPendentes(filaEmail);
-          setIngressosAprovados(listaIngressosAprovados);
+          setIngressosAprovados(resumoAprovados.ingressos);
+          setValorArrecadado(Number(resumoAprovados.total_arrecadado));
         }
       } catch (falha) {
         if (ativo) setErro(falha.message);
@@ -137,6 +139,24 @@ export default function PedidosAdmin() {
           {aviso}
         </p>
       )}
+
+      <section className="grid gap-3 sm:grid-cols-2" aria-label="Resumo de vendas">
+        <article className="rounded border bg-white p-4">
+          <p className="text-sm text-slate-600">Ingressos aprovados</p>
+          <strong className="text-2xl">{ingressosAprovados.length}</strong>
+        </article>
+        <article className="rounded border bg-white p-4">
+          <p className="text-sm text-slate-600">
+            Total arrecadado em pedidos aprovados
+          </p>
+          <strong className="text-2xl">
+            {formatarPreco.format(valorArrecadado)}
+          </strong>
+          <p className="mt-1 text-xs text-slate-500">
+            Inclui upgrades aprovados de open bar.
+          </p>
+        </article>
+      </section>
 
       <section className="space-y-4">
         <h3 className="text-lg font-semibold">Pagamentos em análise</h3>
@@ -262,7 +282,7 @@ export default function PedidosAdmin() {
           <div>
             <h3 className="text-lg font-semibold">Ingressos aprovados</h3>
             <p className="text-sm text-slate-600">
-              Lista de participantes, códigos e dados de contato do comprador.
+              Tipo e valor do comprovante, participante, código e contato do comprador.
             </p>
           </div>
           <strong>{ingressosAprovados.length} ingressos</strong>
@@ -286,10 +306,17 @@ export default function PedidosAdmin() {
                   </a>
                 </p>
               </header>
+              <p><strong>Tipo:</strong> {ingresso.tipo}</p>
+              {Number(ingresso.valor_upgrade) > 0 && (
+                <p className="text-sm text-slate-600">
+                  Entrada: {formatarPreco.format(Number(ingresso.valor_base))}
+                  {' + upgrade open bar: '}
+                  {formatarPreco.format(Number(ingresso.valor_upgrade))}
+                </p>
+              )}
               <p>
-                Entrada incluída{ingresso.open_bar ? ' + open bar' : ''}
-                {' — '}
-                {formatarPreco.format(Number(ingresso.preco_cobrado))}
+                <strong>Valor no comprovante:</strong>{' '}
+                {formatarPreco.format(Number(ingresso.valor_comprovante))}
               </p>
               <p>
                 Código:{' '}
