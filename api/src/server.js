@@ -59,7 +59,10 @@ app.use((erro, _req, res, _next) => {
       : 500;
 
   if (status >= 500) {
-    console.error('Erro interno na API.');
+    console.error('Erro interno na API.', {
+      tipo: typeof erro?.name === 'string' ? erro.name : 'Error',
+      codigo: typeof erro?.code === 'string' ? erro.code : 'DESCONHECIDO',
+    });
     return res.status(500).json({ erro: 'Erro interno.' });
   }
 

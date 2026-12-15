@@ -127,7 +127,7 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 - **Confirmado no repositório:** migração SQL versionada, interfaces web para login, pedidos, upgrade, administração e portaria, e endpoints de saúde, preços e sessão.
 - **Informado pelo organizador:** projeto e tabelas do Neon foram criados; o novo `JWT_SECRET` foi colocado no `.env` local. Os arquivos `.env` não foram lidos para confirmar valores.
 - **Verificado nesta sessão:** `/ready` respondeu `200` com `{ ok: true }`, confirmando conexão da API local ao Neon. O código ativo usa Nodemailer e não usa Supabase Auth/SMTP.
-- **SMTP verificado nesta sessão:** Nodemailer autenticou no servidor configurado com sucesso (`transport.verify()`), mas o envio da confirmação falhou. O serviço agora registra somente código/resposta SMTP, sem endereço nem credenciais, para diagnosticar uma nova tentativa.
+- **E-mail de verificação:** Nodemailer autenticou no servidor configurado com sucesso (`transport.verify()`). Uma tentativa retornou HTTP 500; após reiniciar a API com diagnóstico seguro, uma nova tentativa retornou HTTP 202 genérico, que não confirma envio nem entrega. A API registra apenas tipo/código de erro interno e código/resposta SMTP, sem endereço ou credenciais. É necessário confirmar no Neon se a conta ainda está pendente e se o token foi renovado, e então verificar a caixa de entrada/spam.
 - **Ainda não verificado operacionalmente:** entrega de uma mensagem real na caixa de entrada, configuração dos papéis `admin` e `portaria` no banco, e execução ponta a ponta dos fluxos hospedados.
 - **Pendente:** não há pasta `api/tests` nem script de testes nos `package.json`; a publicação da API e do site ainda não foi confirmada no repositório.
 - **Pendente de segurança:** confirmar a rotação/invalidação de qualquer segredo anteriormente exposto e configurar os segredos no ambiente de produção. Não reutilize credenciais expostas.
@@ -263,7 +263,7 @@ Foram lidos os arquivos versionados de configuração, servidor, rotas, controll
 
 - Não há pasta `api/tests` nem script de testes nos `package.json`; regras de idade, vagas, concorrência, papéis, e-mail e check-in ainda precisam de testes automatizados e teste ponta a ponta.
 - A migration `002_verificacao_email.sql` foi confirmada no Neon conectado nesta sessão: a coluna, a tabela e o índice existem, e não há usuários existentes sem a marca de verificação.
-- Não foram impressos valores de `.env`. A autenticação SMTP passou, mas o envio real da confirmação falhou; consultar o código SMTP após nova tentativa. Ainda faltam validar entrega, papéis no Neon, rotação de segredos e publicação.
+- Não foram impressos valores de `.env`. A autenticação SMTP passou (`transport.verify()`). Uma tentativa real de reenvio retornou HTTP 500 e a tentativa seguinte HTTP 202 genérico; esse status não prova que a mensagem foi enviada. O middleware agora registra apenas tipo e código de erro, sem dados pessoais ou segredos. A entrega ainda não está confirmada; falta conferir o estado da conta/token no Neon e a caixa de entrada/spam. Ainda faltam validar papéis no Neon, rotação de segredos e publicação.
 
 ## Documentos anteriores
 
