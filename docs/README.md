@@ -141,7 +141,8 @@ VITE_API_URL=http://localhost:3000
 - [x] Repositório da portaria consulta ingressos aprovados e faz baixa atômica, sem expor CPF ou nascimento
 - [x] Serviço da portaria valida e normaliza códigos e diferencia ingresso usado
 - [x] Controllers de consulta e baixa usam a identidade autenticada da portaria
-- [ ] Criar rotas restritas ao papel `portaria`
+- [x] Rotas de consulta e baixa restritas ao papel `portaria`, com limite de tentativas
+- [ ] Montar `/portaria` no servidor e criar a interface de check-in
 - [x] Repositório SQL de usuários criado com consultas parametrizadas
 - [x] Serviço de autenticação implementado (CPF, senha com bcrypt e JWT de curta duração)
 - [x] Controller de cadastro e login criado
