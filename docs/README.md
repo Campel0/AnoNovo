@@ -139,6 +139,7 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 - [x] Tela antiga de login por link removida; interface usa cadastro e senha pela API
 - [x] Migração inicial do Neon versionada em `database/migrations/001_inicial.sql`
 - [x] Banco Neon criado e migração inicial aplicada
+- [x] Migration `002_verificacao_email.sql` aplicada e verificada no Neon; coluna, tabela e índice existem e usuários existentes estão marcados como verificados
 - [x] Dependências base da autenticação instaladas (`bcryptjs`, `jose`, `zod`, `express-rate-limit`, `helmet`)
 - [x] Nodemailer instalado na API para envio transacional pelo Gmail SMTP
 - [x] Cadastro exige confirmação de e-mail; confirmação por token de uso único com expiração e reenvio genérico limitado
@@ -259,8 +260,8 @@ Foram lidos os arquivos versionados de configuração, servidor, rotas, controll
 #### Fora da revisão estática
 
 - Não há pasta `api/tests` nem script de testes nos `package.json`; regras de idade, vagas, concorrência, papéis, e-mail e check-in ainda precisam de testes automatizados e teste ponta a ponta.
-- A migration `002_verificacao_email.sql` precisa ser aplicada no Neon antes de iniciar a nova versão da API. Ela marca contas existentes como verificadas para preservar o acesso. A aplicação desta migration e o envio SMTP real ainda não foram confirmados.
-- Não foram lidos `.env`, nem confirmados entrega SMTP, configuração da migration, papéis no Neon, rotação de segredos ou publicação. Esses pontos permanecem como validação operacional.
+- A migration `002_verificacao_email.sql` foi confirmada no Neon conectado nesta sessão: a coluna, a tabela e o índice existem, e não há usuários existentes sem a marca de verificação.
+- Não foram lidos `.env`, nem confirmados entrega SMTP, papéis no Neon, rotação de segredos ou publicação. Esses pontos permanecem como validação operacional.
 
 ## Documentos anteriores
 
@@ -268,7 +269,7 @@ Os PDFs de arquitetura, requisitos e divulgação são documentos anteriores e a
 
 ## Migrações SQL (Neon)
 
-A fonte de verdade do esquema são os arquivos em `database/migrations/`, executados em ordem numérica. `001_inicial.sql` cria as tabelas em um Neon novo e vazio; `002_verificacao_email.sql` adiciona confirmação de e-mail a uma instalação já existente. Não execute `001` em um banco que já tenha as tabelas do aplicativo. A migration `002` precisa ser aplicada antes de iniciar a versão atualizada da API. Ela trata contas já existentes como verificadas (`email_verificado_em = criado_em`) para não bloquear o acesso delas.
+A fonte de verdade do esquema são os arquivos em `database/migrations/`, executados em ordem numérica. `001_inicial.sql` cria as tabelas em um Neon novo e vazio; `002_verificacao_email.sql` adiciona confirmação de e-mail a uma instalação já existente. No Neon conectado nesta sessão, a migration `002` já foi aplicada e verificada. Em um banco novo, aplique `001` e depois `002`; não execute `001` em um banco que já tenha as tabelas do aplicativo. A migration `002` trata contas existentes como verificadas (`email_verificado_em = criado_em`) para preservar o acesso.
 
 A migração cria usuários, preços, configuração, pedidos e ingressos. Também registra os horários da festa, bloqueia open bar para menores de 18 anos na data do evento, exige o registro explícito da versão da política aceita, impede baixa inconsistente e mantém histórico de decisões e reembolsos. Os estados `CANCELADO` e `REEMBOLSADO` cobrem as exceções previstas na política.
 
