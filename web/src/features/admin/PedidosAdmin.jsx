@@ -169,7 +169,8 @@ export default function PedidosAdmin() {
                 <li key={ingresso.id} className="rounded border p-3">
                   <p>{ingresso.nome}</p>
                   <p>
-                    {ingresso.openBar ? 'Inclui open bar' : 'Entrada'}
+                    Entrada incluída
+                    {ingresso.openBar ? ' + open bar' : ''}
                     {' — '}
                     {formatarPreco.format(Number(ingresso.precoCobrado))}
                   </p>

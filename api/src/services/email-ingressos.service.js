@@ -56,7 +56,7 @@ export async function enviarIngressosAprovados(
   const listaTexto = dados.ingressos
     .map(
       (ingresso, indice) =>
-        `${indice + 1}. ${ingresso.nome} — código: ${ingresso.codigo}${
+        `${indice + 1}. ${ingresso.nome} — entrada incluída — código: ${ingresso.codigo}${
           ingresso.openBar ? ' — open bar incluído' : ''
         }`,
     )
@@ -67,7 +67,7 @@ export async function enviarIngressosAprovados(
       (ingresso) => `
         <li>
           <strong>${escaparHtml(ingresso.nome)}</strong>
-          — código:
+          — entrada incluída — código:
           <strong>${escaparHtml(ingresso.codigo)}</strong>
           ${ingresso.openBar ? ' — open bar incluído' : ''}
         </li>

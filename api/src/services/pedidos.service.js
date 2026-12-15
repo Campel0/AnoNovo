@@ -55,7 +55,7 @@ const esquemaPedido = z.object({
         dataNascimento: z
           .string()
           .refine(dataNascimentoValida, 'Data de nascimento inválida.'),
-        tipo: z.enum(['entrada', 'open_bar', 'combo']),
+        tipo: z.enum(['entrada', 'combo']),
       }),
     )
     .min(1, 'O pedido precisa ter pelo menos um ingresso.')

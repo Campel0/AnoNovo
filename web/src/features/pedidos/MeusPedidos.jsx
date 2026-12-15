@@ -172,7 +172,8 @@ export default function MeusPedidos() {
               {pedido.ingressos.map((ingresso) => (
                 <li key={ingresso.id} className="rounded border p-3">
                   <p>{ingresso.nome}</p>
-                  <p>{ingresso.openBar ? 'Inclui open bar' : 'Entrada'}</p>
+                  <p>Entrada incluída</p>
+                  {ingresso.openBar && <p>Open bar incluído</p>}
 
                   {ingresso.codigo && (
                     <p>

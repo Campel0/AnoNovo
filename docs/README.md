@@ -32,7 +32,7 @@ Os exemplos de código da implementação anterior, mais abaixo, ainda mostram t
 ## Regras de negócio
 
 - Cadastro: nome, sexo, CPF digitado com 11 números sem pontuação, data de nascimento, e-mail e senha com no mínimo 6 caracteres.
-- Entrada R$ 15; open bar R$ 25; os dois juntos R$ 35. O sexo NÃO muda o preço.
+- Entrada R$ 15; entrada com open bar R$ 35. Open bar não é vendido sozinho: é um adicional à entrada; upgrade após a compra custa R$ 25. O sexo NÃO muda o preço.
 - Menores podem entrar. Open bar só para 18+ na data da festa, servido até 2h.
 - Open bar pode ser adicionado depois da compra por R$ 25, até 30/12.
 - 1 a 5 ingressos por pedido; 150 vagas; cada ingresso tem nome e data de nascimento do participante.
@@ -124,6 +124,7 @@ VITE_API_URL=http://localhost:3000
 ## Situação atual do projeto
 
 - **Portaria:** a tela distingue a entrada registrada na consulta atual (mensagem verde) de um ingresso que já constava como utilizado antes da consulta (mensagem vermelha). A baixa confirmada às 12:24:05 de 15/12/2026 foi preservada; a mensagem anterior estava incorreta apenas na interface.
+- **Compra de ingressos:** toda opção representa entrada; open bar é apenas adicional (combo por R$ 35 ou upgrade por R$ 25). A API rejeita compra avulsa de open bar, e as telas de compra, portaria, pedidos, administração e e-mail identificam explicitamente a entrada incluída.
 
 O código-fonte dos fluxos principais está implementado. Isso não confirma, por si só, que os serviços externos estejam operacionais nem que a aplicação esteja publicada.
 
@@ -142,6 +143,7 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 ### Implementação registrada no código
 
 - [x] Check-in distingue entrada recém-registrada de ingresso previamente utilizado
+- [x] Compra sempre inclui entrada; open bar é adicional e não pode ser vendido como ingresso avulso
 
 - [x] `.gitignore` configurado para ignorar dependências, arquivos `.env` e saídas de build; repositório próprio do projeto
 - [x] API conectada ao Neon; `/precos` confirmou entrada, open bar e combo

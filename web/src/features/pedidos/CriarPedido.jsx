@@ -4,8 +4,7 @@ import DadosPix from './DadosPix.jsx';
 
 const TIPOS = [
   { valor: 'entrada', nome: 'Entrada' },
-  { valor: 'open_bar', nome: 'Open bar' },
-  { valor: 'combo', nome: 'Entrada + open bar' },
+  { valor: 'combo', nome: 'Entrada obrigatória + open bar' },
 ];
 
 const formatarPreco = new Intl.NumberFormat('pt-BR', {
@@ -187,6 +186,9 @@ export default function CriarPedido({ precos = [] }) {
                 ))}
               </select>
             </label>
+            <p className="text-sm">
+              Todos os ingressos incluem entrada. O open bar é um adicional.
+            </p>
 
             {ingressos.length > 1 && (
               <button

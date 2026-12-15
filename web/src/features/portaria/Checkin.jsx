@@ -113,7 +113,8 @@ export default function Checkin({ onSair }) {
       {ingresso && (
         <section className="space-y-3 rounded border p-4">
           <h2 className="text-xl font-semibold">{ingresso.nome}</h2>
-          <p>{ingresso.open_bar ? 'Inclui open bar' : 'Somente entrada'}</p>
+          <p>Entrada incluída</p>
+          {ingresso.open_bar && <p>Open bar incluído</p>}
 
           {entradaRegistradaAgora ? (
             <p className="font-semibold text-green-700">

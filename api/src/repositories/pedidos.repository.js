@@ -73,7 +73,6 @@ export async function criarPedido({
     const ingressosCalculados = ingressos.map((ingresso) => {
       const precoPorTipo = {
         entrada: precos.entrada,
-        open_bar: precos.open_bar,
         combo: precos.combo,
       };
 
@@ -90,7 +89,7 @@ export async function criarPedido({
       return {
         nome: ingresso.nome,
         dataNascimento: ingresso.dataNascimento,
-        openBar: ingresso.tipo !== 'entrada',
+        openBar: ingresso.tipo === 'combo',
         preco: (precoCentavos / 100).toFixed(2),
       };
     });
