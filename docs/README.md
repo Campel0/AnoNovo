@@ -152,6 +152,7 @@ VITE_API_URL=http://localhost:3000
 - [x] Controller recebe o pedido pelo parâmetro e usa o comprador autenticado
 - [x] Rota `POST /pedidos/:id/pagamento` criada com autenticação e limite de tentativas
 - [x] Comprador pode avisar que fez o Pix; a interface atualiza a situação para análise manual
+- [x] Middleware de autorização por papel criado; papel vem do usuário carregado pelo JWT no Neon
 - [ ] Organizar a API em camadas
 - [ ] Pedido, pagamento, painel admin, códigos e e-mail
 - [ ] Portaria, open bar pós-compra, testes, publicação
