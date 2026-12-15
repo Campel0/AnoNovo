@@ -223,12 +223,37 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 
 | Área          | Estado desta atualização                                                                    |
 | ------------- | ------------------------------------------------------------------------------------------- |
-| `api/src`     | Estrutura e rotas conferidas; revisão detalhada de validação, autorização e transações pendente |
+| `api/src`     | Revisão estática concluída em 15/12/2026; achados e correções sugeridas abaixo                  |
 | `api/tests`   | Pasta e script de testes não encontrados; criação e execução pendentes                     |
 | `web/src`     | Arquivos das telas identificados; revisão de estados de erro, acessibilidade e celular pendente |
 | `database`    | Migração identificada; revisão detalhada de restrições, índices e consistência pendente     |
 | `docs` e raiz | Este README atualizado; revisão de PDFs antigos, histórico Git e dependências pendente      |
 | Geral         | Teste operacional, privacidade, segredos, publicação e plano para o dia do evento pendentes |
+
+### Revisão estática da API (`api/src`) — 15/12/2026
+
+Foram lidos os arquivos versionados de configuração, servidor, rotas, controllers, services e repositories. A migração foi consultada para conferir regras chamadas pela API. Não foram executados testes nem alterado código. As rotas administrativas exigem JWT e papel `admin`; as rotas de portaria exigem JWT e papel `portaria`; as consultas SQL usam parâmetros; criação de pedidos, upgrades e decisões usam transações.
+
+#### Achados importantes
+
+1. **Importante — tratar erros de conexão ociosa do pool PostgreSQL.** Em [`api/src/config/db.js:3`](../api/src/config/db.js), o pool não registra listener para o evento `error`. Uma falha de rede ou indisponibilidade do banco enquanto um cliente estiver ocioso pode emitir um erro não tratado e derrubar o processo Node. Adicionar `db.on('error', ...)` com registro seguro e monitoramento. A documentação do [node-postgres sobre eventos do pool](https://node-postgres.com/apis/pool#events) recomenda capturar esse evento e descreve o risco de processo encerrar sem listener.
+
+2. **Importante — tornar rollback e descarte de conexão consistentes.** Em [`api/src/repositories/pedidos-pagamento.repository.js:76`](../api/src/repositories/pedidos-pagamento.repository.js), [`api/src/repositories/open-bar-upgrade.repository.js:119`](../api/src/repositories/open-bar-upgrade.repository.js) e [`api/src/repositories/admin-decisao.repository.js:186`](../api/src/repositories/admin-decisao.repository.js), se `ROLLBACK` falhar, o erro de rollback substitui o erro original. A decisão também faz rollback de savepoint sem proteção em `admin-decisao.repository.js:53`. `pedidos.repository.js:163` preserva o erro original, mas libera a conexão normalmente mesmo se o rollback falhar. Centralizar o tratamento: preservar o erro original e descartar a conexão do pool quando não for possível desfazer a transação.
+
+3. **Importante — avaliar enumeração de contas no cadastro.** [`api/src/services/auth.service.js:185-186`](../api/src/services/auth.service.js) retorna HTTP 409 e informa que e-mail ou CPF já existe. Uma pessoa pode testar identificadores conhecidos e descobrir se estão cadastrados. Antes de abrir o cadastro publicamente, decidir se será adotada verificação de e-mail e resposta uniforme que não confirme a existência da conta.
+
+#### Melhorias recomendadas
+
+4. **Melhoria — reduzir dados pessoais retornados sem necessidade.** [`api/src/services/auth.service.js:132`](../api/src/services/auth.service.js) inclui sexo e data de nascimento na resposta pública de cadastro/login. [`api/src/repositories/admin-pedidos.repository.js:16`](../api/src/repositories/admin-pedidos.repository.js) inclui data de nascimento dos participantes na fila administrativa, embora a tela atual não a use. Remover os campos que a interface não precisa; manter a validação de idade no banco.
+
+5. **Melhoria — corrigir dados da fila de e-mails para upgrades.** [`api/src/repositories/admin-email.repository.js:25`](../api/src/repositories/admin-email.repository.js) associa ingressos apenas por `i.pedido_id = p.id`. Pedido de upgrade não cria ingresso próprio e, portanto, pode retornar `ingressos: []` nessa fila. A tela atual só usa comprador e ID para reenviar; ainda assim, ajustar o join para incluir `i.id = p.upgrade_ingresso_id`, como já ocorre na consulta usada para enviar o e-mail.
+
+6. **Melhoria — separar saúde do processo e prontidão do banco.** [`api/src/server.js:22-24`](../api/src/server.js) responde `{ ok: true }` sem consultar o Neon. Manter `/health` como verificação de processo e adicionar uma verificação de prontidão que execute `select 1`, para que a hospedagem não considere a API pronta quando o banco estiver indisponível.
+
+#### Fora da revisão estática
+
+- Não há pasta `api/tests` nem script de testes nos `package.json`; regras de idade, vagas, concorrência, papéis, e-mail e check-in ainda precisam de testes automatizados e teste ponta a ponta.
+- Não foram lidos `.env`, nem confirmados entrega SMTP, papéis configurados no Neon, rotação de segredos ou publicação. Esses pontos permanecem como validação operacional.
 
 ## Documentos anteriores
 
