@@ -128,6 +128,7 @@ VITE_API_URL=http://localhost:3000
 - [x] Nodemailer instalado na API para envio transacional pelo Gmail SMTP
 - [x] Transporte SMTP do Gmail configurado para ler credenciais do ambiente sem registrar segredos
 - [x] Repositório busca destinatário e códigos apenas de pedidos aprovados e registra data de envio
+- [x] E-mail de upgrade inclui código do ingresso original
 - [x] Serviço monta e envia e-mail com códigos, escapando valores no HTML
 - [x] Aprovação tenta enviar o e-mail; falha de SMTP não desfaz a decisão
 - [x] Serviço permite reenvio manual apenas de pedidos aprovados
