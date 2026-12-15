@@ -160,6 +160,8 @@ async function tentarEnviarVerificacao(usuario, token) {
       email: usuario.email,
       token,
     });
+    console.info('E-mail de verificação aceito pelo transporte SMTP.');
+    return true;
   } catch (erro) {
     let mensagem = typeof erro?.message === 'string'
       ? erro.message
@@ -186,6 +188,7 @@ async function tentarEnviarVerificacao(usuario, token) {
         : null,
       mensagem,
     });
+    return false;
   }
 }
 
@@ -257,7 +260,13 @@ export async function reenviarVerificacao(dados) {
 
   const usuario = await buscarUsuarioParaVerificacao(validacao.data.email);
 
-  if (!usuario || usuario.email_verificado_em) {
+  if (!usuario) {
+    console.info('Reenvio de verificação ignorado: conta não encontrada.');
+    return { mensagem: MENSAGEM_VERIFICACAO };
+  }
+
+  if (usuario.email_verificado_em) {
+    console.info('Reenvio de verificação ignorado: conta já verificada.');
     return { mensagem: MENSAGEM_VERIFICACAO };
   }
 
@@ -269,6 +278,8 @@ export async function reenviarVerificacao(dados) {
 
   if (renovado) {
     await tentarEnviarVerificacao(usuario, token);
+  } else {
+    console.info('Reenvio de verificação ignorado: intervalo mínimo ativo.');
   }
 
   return { mensagem: MENSAGEM_VERIFICACAO };
