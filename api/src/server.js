@@ -1,30 +1,60 @@
-import express from 'express';
 import cors from 'cors';
+import express from 'express';
+import helmet from 'helmet';
 import { db } from './config/db.js';
 import { exigirLogin } from './middlewares/auth.js';
+import authRoutes from './routes/auth.routes.js';
 
 const app = express();
-app.use(cors());
-app.use(express.json());
+const porta = Number(process.env.PORT) || 3000;
+const origemWeb = process.env.WEB_URL || 'http://localhost:5173';
 
-app.get('/health', (req, res) => {
+app.set('trust proxy', process.env.NODE_ENV === 'production' ? 1 : false);
+
+app.use(helmet());
+app.use(cors({ origin: origemWeb }));
+app.use(express.json({ limit: '10kb' }));
+
+app.get('/health', (_req, res) => {
   res.json({ ok: true });
 });
 
-app.get('/precos', async (req, res) => {
-  const resultado = await db.query('select item, valor from precos');
+app.use('/auth', authRoutes);
+
+app.get('/precos', exigirLogin, async (_req, res) => {
+  const resultado = await db.query(
+    'select item, valor from precos order by item',
+  );
+
   res.json(resultado.rows);
 });
 
 app.get('/me', exigirLogin, (req, res) => {
-  res.json({ email: req.usuario.email });
+  const { id, nome, email, papel } = req.usuario;
+  res.json({ id, nome, email, papel });
 });
 
-app.use((err, req, res, next) => {
-  console.error(err);
-  res.status(500).json({ erro: 'Erro interno' });
+app.use((erro, _req, res, _next) => {
+  const status = Number.isInteger(erro.status)
+    ? erro.status
+    : Number.isInteger(erro.statusCode)
+      ? erro.statusCode
+      : 500;
+
+  if (status >= 500) {
+    console.error('Erro interno na API.');
+    return res.status(500).json({ erro: 'Erro interno.' });
+  }
+
+  const resposta = { erro: erro.message || 'Requisição inválida.' };
+
+  if (Array.isArray(erro.detalhes)) {
+    resposta.detalhes = erro.detalhes;
+  }
+
+  return res.status(status).json(resposta);
 });
 
-app.listen(3000, () => {
-  console.log('API em http://localhost:3000');
+app.listen(porta, () => {
+  console.log(`API disponível na porta ${porta}.`);
 });
