@@ -140,7 +140,8 @@ VITE_API_URL=http://localhost:3000
 - [x] Serviço de pedidos valida 1 a 5 ingressos, dados, aceite da política e idade para open bar
 - [x] Controller de pedidos usa a identidade obtida pelo JWT
 - [x] Rota `POST /pedidos` protegida por JWT, com limite de tentativas e montada no servidor
-- [ ] Criar formulário de pedido na interface
+- [x] Formulário de criação de pedido criado com até cinco ingressos, aceite da política e instruções Pix
+- [ ] Integrar o formulário à tela autenticada
 - [ ] Organizar a API em camadas
 - [ ] Pedido, pagamento, painel admin, códigos e e-mail
 - [ ] Portaria, open bar pós-compra, testes, publicação
