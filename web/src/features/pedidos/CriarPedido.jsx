@@ -122,7 +122,7 @@ export default function CriarPedido({ precos = [] }) {
   }
 
   return (
-    <section className="mt-8 space-y-4">
+    <section className="dashboard-panel mt-6 space-y-4">
       <h2 className="text-xl font-semibold">Comprar ingressos</h2>
 
       <form onSubmit={enviarPedido} className="space-y-4">

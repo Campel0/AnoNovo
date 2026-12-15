@@ -109,19 +109,42 @@ export default function Login({
   }
 
   return (
-    <main className="mx-auto mt-10 w-full max-w-md p-4">
+    <main className="auth-page">
+      <section className="auth-intro" aria-labelledby="marca-titulo">
+        <span className="auth-kicker">31 DE DEZEMBRO · 2026</span>
+        <h1 id="marca-titulo">Uma virada para lembrar.</h1>
+        <p>
+          Garanta sua entrada para celebrar a chegada do novo ano. Depois de
+          entrar, você acompanha seu pedido e seus ingressos por aqui.
+        </p>
+        <div className="auth-highlights" aria-label="Informações do evento">
+          <span>Compra simples</span>
+          <span>Pagamento via Pix</span>
+          <span>Ingresso digital</span>
+        </div>
+      </section>
+
       <form
         onSubmit={enviarFormulario}
-        className="flex flex-col gap-4 rounded-lg border p-6 shadow-sm"
+        className="auth-card"
       >
-        <h1 className="text-2xl font-bold">Ingressos de Ano Novo</h1>
-        <h2 className="text-lg">
+        <p className="text-sm font-semibold uppercase tracking-wider text-violet-700">
+          Ingressos de Ano Novo
+        </p>
+        <h2>
           {cadastro
             ? 'Criar conta'
             : recuperacao
               ? 'Recuperar senha'
               : 'Entrar na conta'}
         </h2>
+        <p className="-mt-2 text-sm text-slate-600">
+          {cadastro
+            ? 'Preencha seus dados para começar sua compra.'
+            : recuperacao
+              ? 'Informe seu e-mail e enviaremos as instruções de recuperação.'
+              : 'Acesse sua conta para comprar e acompanhar seus ingressos.'}
+        </p>
 
         {cadastro && (
           <>

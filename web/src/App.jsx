@@ -203,8 +203,8 @@ export default function App() {
   }
 
   return (
-    <main className="mx-auto max-w-2xl space-y-6 p-4">
-      <header className="flex items-start justify-between gap-4">
+    <main className="dashboard-shell">
+      <header className="dashboard-header">
         <div>
           <h1 className="text-2xl font-bold">Ingressos de Ano Novo</h1>
           <p className="mt-2">
@@ -219,8 +219,13 @@ export default function App() {
         </button>
       </header>
 
-      <section>
-        <h2 className="mb-3 text-xl font-semibold">Preços</h2>
+      <section className="dashboard-panel">
+        <div className="mb-4">
+          <h2 className="text-xl font-semibold">Preços</h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Todos os ingressos dão acesso à festa. O open bar é um adicional.
+          </p>
+        </div>
 
         {erro && (
           <p role="alert" className="mb-3 text-red-700">
@@ -231,12 +236,9 @@ export default function App() {
         {precos.length === 0 ? (
           <p>Os preços não estão disponíveis no momento.</p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="price-grid">
             {precos.map((preco) => (
-              <li
-                key={preco.item}
-                className="flex justify-between rounded border p-3"
-              >
+              <li key={preco.item} className="price-card">
                 <span>{NOMES_PRECOS[preco.item] || preco.item}</span>
                 <strong>{formatarPreco.format(Number(preco.valor))}</strong>
               </li>
