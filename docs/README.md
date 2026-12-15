@@ -133,8 +133,8 @@ VITE_API_URL=http://localhost:3000
 - [x] Servidor da API configurado com Helmet, CORS restrito ao `WEB_URL`, limite no JSON e tratamento de erros
 - [x] Cliente HTTP do front-end preparado para enviar o JWT da API durante a sessão do navegador
 - [x] Formulário de cadastro/login da interface conectado a `/auth/cadastro` e `/auth/login`
-- [ ] Remover o estado de sessão Supabase de `web/src/App.jsx` e concluir a autenticação própria no front-end
-- [ ] Cadastro e login próprios
+- [x] Estado de sessão do front-end migrado para o JWT da API; `/me` valida a sessão ao abrir a aplicação
+- [x] Cadastro e login próprios integrados entre interface e API
 - [ ] Organizar a API em camadas
 - [ ] Pedido, pagamento, painel admin, códigos e e-mail
 - [ ] Portaria, open bar pós-compra, testes, publicação
