@@ -21,7 +21,6 @@ export default function Login({
   const [senha, setSenha] = useState('');
   const [erro, setErro] = useState('');
   const [aviso, setAviso] = useState(avisoInicial);
-  const [mostrarReenvio, setMostrarReenvio] = useState(false);
   const [carregando, setCarregando] = useState(false);
 
   const cadastro = modo === 'cadastro';
@@ -34,7 +33,6 @@ export default function Login({
     evento.preventDefault();
     setErro('');
     setAviso('');
-    setMostrarReenvio(false);
     setCarregando(true);
 
     try {
@@ -63,13 +61,17 @@ export default function Login({
         .filter(Boolean);
 
       setErro(mensagens?.length ? mensagens.join(' ') : falha.message);
-      setMostrarReenvio(falha.codigo === 'EMAIL_NAO_VERIFICADO');
     } finally {
       setCarregando(false);
     }
   }
 
   async function reenviarVerificacao() {
+    if (!email.trim()) {
+      setErro('Informe seu e-mail para solicitar a confirmação.');
+      return;
+    }
+
     setErro('');
     setAviso('');
     setCarregando(true);
@@ -81,7 +83,6 @@ export default function Login({
       });
 
       setAviso(resposta.mensagem);
-      setMostrarReenvio(false);
     } catch (falha) {
       setErro(falha.message);
     } finally {
@@ -93,7 +94,6 @@ export default function Login({
     setModo(cadastro ? 'login' : 'cadastro');
     setErro('');
     setAviso('');
-    setMostrarReenvio(false);
   }
 
   return (
@@ -222,14 +222,14 @@ export default function Login({
           </p>
         )}
 
-        {mostrarReenvio && !cadastro && (
+        {!cadastro && (
           <button
             type="button"
             onClick={reenviarVerificacao}
-            disabled={carregando}
+            disabled={carregando || !email.trim()}
             className="text-sm underline disabled:opacity-60"
           >
-            Reenviar instruções de confirmação
+            Não recebeu o e-mail de confirmação? Reenviar
           </button>
         )}
 
