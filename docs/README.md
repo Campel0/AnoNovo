@@ -127,8 +127,8 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 - **Confirmado no repositório:** migração SQL versionada, interfaces web para login, pedidos, upgrade, administração e portaria, e endpoints de saúde, preços e sessão.
 - **Informado pelo organizador:** projeto e tabelas do Neon foram criados; o novo `JWT_SECRET` foi colocado no `.env` local. Os arquivos `.env` não foram lidos para confirmar valores.
 - **Verificado nesta sessão:** `/ready` respondeu `200` com `{ ok: true }`, confirmando conexão da API local ao Neon. O código ativo usa Nodemailer e não usa Supabase Auth/SMTP.
-- **SMTP pendente:** a verificação local identificou `SMTP_USER` e `SMTP_PASS` ausentes de `api/.env`; por isso não foi possível autenticar no Gmail nem enviar a confirmação. Não foram exibidos valores de ambiente.
-- **Ainda não verificado operacionalmente:** configuração dos papéis `admin` e `portaria` no banco, entrega real pelo Gmail depois de configurar as credenciais, e execução ponta a ponta dos fluxos hospedados.
+- **SMTP verificado nesta sessão:** Nodemailer autenticou no servidor configurado com sucesso (`transport.verify()`); nenhum e-mail foi enviado durante a verificação e nenhum valor de ambiente foi exibido.
+- **Ainda não verificado operacionalmente:** entrega de uma mensagem real na caixa de entrada, configuração dos papéis `admin` e `portaria` no banco, e execução ponta a ponta dos fluxos hospedados.
 - **Pendente:** não há pasta `api/tests` nem script de testes nos `package.json`; a publicação da API e do site ainda não foi confirmada no repositório.
 - **Pendente de segurança:** confirmar a rotação/invalidação de qualquer segredo anteriormente exposto e configurar os segredos no ambiente de produção. Não reutilize credenciais expostas.
 
@@ -263,7 +263,7 @@ Foram lidos os arquivos versionados de configuração, servidor, rotas, controll
 
 - Não há pasta `api/tests` nem script de testes nos `package.json`; regras de idade, vagas, concorrência, papéis, e-mail e check-in ainda precisam de testes automatizados e teste ponta a ponta.
 - A migration `002_verificacao_email.sql` foi confirmada no Neon conectado nesta sessão: a coluna, a tabela e o índice existem, e não há usuários existentes sem a marca de verificação.
-- Não foram impressos valores de `.env`; `SMTP_USER` e `SMTP_PASS` estão ausentes no ambiente local. Ainda faltam validar entrega SMTP, papéis no Neon, rotação de segredos e publicação.
+- Não foram impressos valores de `.env`. A autenticação SMTP passou, mas ainda faltam validar entrega real, papéis no Neon, rotação de segredos e publicação.
 
 ## Documentos anteriores
 
