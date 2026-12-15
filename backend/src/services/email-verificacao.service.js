@@ -1,4 +1,5 @@
 import { enviarEmail } from '../config/email.js';
+import { obterUrlWeb } from '../config/url-web.js';
 
 function escaparHtml(valor) {
   return String(valor).replace(/[&<>"']/g, (caractere) => {
@@ -15,12 +16,7 @@ function escaparHtml(valor) {
 }
 
 export async function enviarVerificacaoEmail({ nome, email, token }) {
-  const urlWeb = new URL(
-    process.env.WEB_URL ||
-      (process.env.VERCEL_URL
-        ? `https://${process.env.VERCEL_URL}`
-        : 'http://localhost:5173'),
-  );
+  const urlWeb = new URL(obterUrlWeb());
   urlWeb.hash = `verificar-email=${token}`;
   const link = urlWeb.toString();
 
