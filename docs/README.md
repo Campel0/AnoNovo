@@ -132,7 +132,8 @@ VITE_API_URL=http://localhost:3000
 - [x] Aprovação tenta enviar o e-mail; falha de SMTP não desfaz a decisão
 - [x] Serviço permite reenvio manual apenas de pedidos aprovados
 - [x] Controller de reenvio retorna o estado do envio sem expor erro SMTP
-- [ ] Criar rota admin para reenvio e mostrar falhas no painel
+- [x] Rota admin `POST /admin/pedidos/:id/reenviar-email` criada com limite de tentativas
+- [ ] Mostrar falha de e-mail no painel e permitir reenvio por lá
 - [x] Repositório SQL de usuários criado com consultas parametrizadas
 - [x] Serviço de autenticação implementado (CPF, senha com bcrypt e JWT de curta duração)
 - [x] Controller de cadastro e login criado
