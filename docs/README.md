@@ -147,6 +147,7 @@ VITE_API_URL=http://localhost:3000
 - [x] Direcionar usuários com papel `portaria` à tela de check-in
 - [x] Repositório inicia upgrade de open bar com preço Neon, prazo, titularidade, idade e Pix verificados em transação
 - [x] Serviço de upgrade valida o ingresso e exige aceite explícito da política
+- [x] Controller usa comprador autenticado e ID do ingresso da rota
 - [ ] Completar aprovação, pagamento e interface do upgrade de open bar
 - [x] Repositório SQL de usuários criado com consultas parametrizadas
 - [x] Serviço de autenticação implementado (CPF, senha com bcrypt e JWT de curta duração)
