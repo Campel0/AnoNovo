@@ -14,7 +14,7 @@
 ## Projeto
 
 Venda de ingressos da festa de 31/12/2026. Pix direto na chave do organizador, conferência manual, código de 6 caracteres enviado por e-mail e baixado na portaria.
-Evento em 31/12/2026, a partir das 20h, no SHA – Conjunto 4, Chácara 74 (Arniqueiras). O contato de suporte ainda será definido.
+Evento em 31/12/2026, a partir das 20h, no SHA – Conjunto 4, Chácara 73 (Arniqueiras). O contato de suporte ainda será definido.
 Ambiente: Windows, Node 24, pasta `C:\Users\Welli\Desktop\AnoNovo`.
 Cronograma sugerido: testes em 19 e 20/12, vendas a partir de 21/12, até 30/12.
 
@@ -126,7 +126,7 @@ VITE_API_URL=http://localhost:3000
 ## Situação atual do projeto
 
 - **Navegação do comprador:** a entrada pública agora começa na tela principal com preços e informações do evento; o fluxo autenticado foi dividido em “Início”, “Comprar ingresso” e “Meus pedidos”. A tela de pedidos continua carregando a lista da conta autenticada.
-- **Informações do evento:** data, horário (20h) e local (SHA – Conjunto 4, Chácara 74, Arniqueiras) foram informados pelo organizador e exibidos na tela principal. O contato de suporte continua pendente.
+- **Informações do evento:** data, horário (20h) e local (SHA – Conjunto 4, Chácara 73, Arniqueiras) foram informados pelo organizador e exibidos na tela principal. O contato de suporte continua pendente.
 - **UX/UI — primeira etapa:** adicionados tokens visuais, estilos de foco acessíveis, preferência por movimento reduzido, tela de acesso responsiva e hierarquia visual para o painel de compra e preços. As outras áreas serão refinadas em etapas seguintes.
 - **Portaria:** a tela distingue a entrada registrada na consulta atual (mensagem verde) de um ingresso que já constava como utilizado antes da consulta (mensagem vermelha). A baixa confirmada às 12:24:05 de 15/12/2026 foi preservada; a mensagem anterior estava incorreta apenas na interface.
 - **Compra de ingressos:** toda opção representa entrada; open bar é apenas adicional (combo por R$ 35 ou upgrade por R$ 25). Após a aprovação da entrada, “Meus pedidos” permite solicitar o open bar como pedido separado e mostra o preço configurado. A API rejeita compra avulsa de open bar, e as telas de compra, portaria, pedidos, administração e e-mail identificam explicitamente a entrada incluída.

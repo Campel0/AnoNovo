@@ -55,10 +55,10 @@ export default function TelaInicial({
           </article>
           <article>
             <span>Local</span>
-            <strong>SHA – Conjunto 4, Chácara 74 (Arniqueiras)</strong>
+            <strong>SHA – Conjunto 4, Chácara 73 (Arniqueiras)</strong>
             <a
               className="event-map-link"
-              href="https://www.google.com/maps/search/?api=1&query=SHA%20Conjunto%204%20Ch%C3%A1cara%2074%20Arniqueiras"
+              href="https://www.google.com/maps/search/?api=1&query=SHA%20Conjunto%204%20Ch%C3%A1cara%2073%20Arniqueiras"
               target="_blank"
               rel="noreferrer"
             >
