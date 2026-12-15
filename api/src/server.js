@@ -62,6 +62,10 @@ app.use((erro, _req, res, _next) => {
       ? erro.statusCode
       : 500;
 
+  if (status === 503 && erro.expor === true) {
+    return res.status(503).json({ erro: erro.message });
+  }
+
   if (status >= 500) {
     console.error('Erro interno na API.', {
       tipo: typeof erro?.name === 'string' ? erro.name : 'Error',

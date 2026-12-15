@@ -132,6 +132,7 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 - **E-mail de verificação:** o acesso ao Neon foi restabelecido (`/ready` respondeu HTTP 200). A causa era `ReferenceError: text is not defined` em `api/src/config/email.js`; corrigi o mapeamento de `texto` para `text`. Após a correção, o SMTP aceitou a mensagem e o organizador confirmou que o e-mail chegou à caixa de entrada.
 - **Contas de teste:** as duas contas de convidado foram excluídas sem pedidos ou ingressos vinculados. O organizador cadastrou e confirmou uma conta depois; a pedido dele, essa conta também foi removida sem dados vinculados. O Neon está sem usuários para um novo cadastro.
 - **Recuperação de senha:** fluxo implementado na API e na tela de login; a migration `003_recuperacao_senha.sql` está aplicada no Neon e foram confirmados a coluna `sessao_versao`, a tabela e o índice. Não há tokens de recuperação pendentes.
+- **Criação de pedidos:** `/ready` e a tabela de preços estão disponíveis, mas o Neon ainda não tem chave Pix nem nome do recebedor configurados (`NULL`). Essa configuração é obrigatória; a API retorna HTTP 503 com uma mensagem clara até que os dois campos sejam preenchidos.
 - **Ainda não verificado operacionalmente:** configuração dos papéis `admin` e `portaria` no banco, e execução ponta a ponta dos fluxos hospedados.
 - **Pendente:** não há pasta `api/tests` nem script de testes nos `package.json`; a publicação da API e do site ainda não foi confirmada no repositório.
 - **Pendente de segurança:** confirmar a rotação/invalidação de qualquer segredo anteriormente exposto e configurar os segredos no ambiente de produção. Não reutilize credenciais expostas.
@@ -154,6 +155,7 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 - [x] Troca de senha usa bcrypt e incrementa a versão de sessão para invalidar JWTs emitidos antes da redefinição
 - [x] Tela “Esqueci minha senha” solicita o link por e-mail e permite cadastrar e confirmar uma nova senha
 - [x] Cadastro exige CPF válido com 11 dígitos numéricos, sem pontos ou traço, e senha com pelo menos 6 caracteres
+- [x] Erros esperados de configuração Pix na criação do pedido retornam HTTP 503 explicativo, sem serem mascarados como erro interno
 - [x] Transporte SMTP do Gmail configurado para ler credenciais do ambiente sem registrar segredos
 - [x] Repositório busca destinatário e códigos apenas de pedidos aprovados e registra data de envio
 - [x] E-mail de upgrade inclui código do ingresso original
@@ -284,7 +286,7 @@ A fonte de verdade do esquema são os arquivos em `database/migrations/`, execut
 
 A migração cria usuários, preços, configuração, pedidos e ingressos. Também registra os horários da festa, bloqueia open bar para menores de 18 anos na data do evento, exige o registro explícito da versão da política aceita, impede baixa inconsistente e mantém histórico de decisões e reembolsos. Os estados `CANCELADO` e `REEMBOLSADO` cobrem as exceções previstas na política.
 
-O valor e a chave Pix começam como `NULL`, sem placeholders. A chave Pix do organizador foi recebida e será configurada diretamente na linha única de `public.configuracao` no Neon, depois que o banco for criado. O valor não deve ser colocado no SQL versionado nem no GitHub. Enquanto os dados Pix estiverem nulos, a API deve impedir a criação de pedidos.
+O valor e a chave Pix começam como `NULL`, sem placeholders. No Neon conectado nesta sessão, `chave_pix` e `recebedor_pix` ainda estão nulos. A chave Pix do organizador foi informada, mas é preciso preencher também o nome que deve aparecer como recebedor. Esses dados devem ser configurados diretamente na linha única de `public.configuracao` no Neon; nunca coloque a chave no SQL versionado ou no GitHub. Enquanto qualquer campo estiver nulo, a API bloqueia a criação de pedidos com HTTP 503.
 
 O banco reforça as restrições de cada linha, mas as regras entre vários ingressos precisam ser aplicadas pela API: 1 a 5 ingressos por pedido, limite de 150 pessoas com transação e `SELECT ... FOR UPDATE` na configuração, cálculo de preços pela tabela, transições de status autorizadas por papel e baixa em uma operação atômica. A migração não cria usuários admin: após o cadastro do organizador, o papel deve ser alterado diretamente no banco, nunca pelo cliente.
 
