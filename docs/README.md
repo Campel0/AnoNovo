@@ -31,7 +31,7 @@ Os exemplos de código da implementação anterior, mais abaixo, ainda mostram t
 
 ## Regras de negócio
 
-- Cadastro: nome, sexo, CPF, data de nascimento, e-mail e senha.
+- Cadastro: nome, sexo, CPF digitado com 11 números sem pontuação, data de nascimento, e-mail e senha com no mínimo 6 caracteres.
 - Entrada R$ 15; open bar R$ 25; os dois juntos R$ 35. O sexo NÃO muda o preço.
 - Menores podem entrar. Open bar só para 18+ na data da festa, servido até 2h.
 - Open bar pode ser adicionado depois da compra por R$ 25, até 30/12.
@@ -87,7 +87,7 @@ AnoNovo/
 
 ## Requisitos de segurança
 
-- Senha com hash bcrypt; nunca em texto, log ou resposta.
+- Senha com no mínimo 6 caracteres e hash bcrypt; nunca em texto, log ou resposta.
 - JWT com validade curta e segredo forte; papel conferido no banco.
 - O cadastro nunca aceita `papel` vindo do cliente. Admin e portaria são definidos no banco.
 - O login só é liberado depois da confirmação do e-mail; tokens de confirmação são aleatórios, de uso único, armazenados como hash e expiram em 24 horas.
@@ -153,6 +153,7 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 - [x] Recuperação de senha com resposta anti-enumeração, token aleatório armazenado como hash, validade de uma hora, uso único e limite de tentativas
 - [x] Troca de senha usa bcrypt e incrementa a versão de sessão para invalidar JWTs emitidos antes da redefinição
 - [x] Tela “Esqueci minha senha” solicita o link por e-mail e permite cadastrar e confirmar uma nova senha
+- [x] Cadastro exige CPF válido com 11 dígitos numéricos, sem pontos ou traço, e senha com pelo menos 6 caracteres
 - [x] Transporte SMTP do Gmail configurado para ler credenciais do ambiente sem registrar segredos
 - [x] Repositório busca destinatário e códigos apenas de pedidos aprovados e registra data de envio
 - [x] E-mail de upgrade inclui código do ingresso original

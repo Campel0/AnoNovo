@@ -100,8 +100,6 @@ const esquemaCadastro = z.object({
   sexo: z.enum(['feminino', 'masculino', 'outro', 'nao_informado']),
   cpf: z
     .string()
-    .trim()
-    .transform((valor) => valor.replace(/[.\-\s]/g, ''))
     .refine(cpfValido, 'CPF inválido.'),
   dataNascimento: z
     .string()
@@ -109,7 +107,7 @@ const esquemaCadastro = z.object({
   email: z.string().trim().email().transform((valor) => valor.toLowerCase()),
   senha: z
     .string()
-    .min(12, 'A senha precisa ter pelo menos 12 caracteres.')
+    .min(6, 'A senha precisa ter pelo menos 6 caracteres.')
     .refine(
       (valor) => Buffer.byteLength(valor, 'utf8') <= 72,
       'A senha excede o limite permitido.',
@@ -368,7 +366,7 @@ export async function redefinirSenha(dados) {
     token: z.string().regex(/^[a-f0-9]{64}$/i),
     senha: z
       .string()
-      .min(12, 'A senha precisa ter pelo menos 12 caracteres.')
+      .min(6, 'A senha precisa ter pelo menos 6 caracteres.')
       .refine(
         (valor) => Buffer.byteLength(valor, 'utf8') <= 72,
         'A senha excede o limite permitido.',

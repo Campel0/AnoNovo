@@ -162,10 +162,13 @@ export default function Login({
                 required
                 inputMode="numeric"
                 autoComplete="off"
-                maxLength={14}
-                placeholder="Somente números ou com pontuação"
+                maxLength={11}
+                pattern="[0-9]{11}"
+                placeholder="Somente números"
                 value={cpf}
-                onChange={(evento) => setCpf(evento.target.value)}
+                onChange={(evento) => setCpf(
+                  evento.target.value.replace(/\D/g, '').slice(0, 11),
+                )}
                 className="rounded border p-3"
               />
             </label>
@@ -202,7 +205,7 @@ export default function Login({
             <input
               type="password"
               required
-              minLength={cadastro ? 12 : undefined}
+              minLength={cadastro ? 6 : undefined}
               autoComplete={cadastro ? 'new-password' : 'current-password'}
               value={senha}
               onChange={(evento) => setSenha(evento.target.value)}
@@ -210,7 +213,7 @@ export default function Login({
             />
             {cadastro && (
               <span className="text-sm text-gray-600">
-                Use pelo menos 12 caracteres.
+                Use pelo menos 6 caracteres.
               </span>
             )}
           </label>

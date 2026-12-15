@@ -42,14 +42,14 @@ export default function RedefinirSenha({ token, onConcluido, onCancelar }) {
         className="flex flex-col gap-4 rounded-lg border p-6 shadow-sm"
       >
         <h1 className="text-2xl font-bold">Criar nova senha</h1>
-        <p>Escolha uma senha com pelo menos 12 caracteres.</p>
+        <p>Escolha uma senha com pelo menos 6 caracteres.</p>
 
         <label className="flex flex-col gap-1">
           Nova senha
           <input
             type="password"
             required
-            minLength={12}
+            minLength={6}
             autoComplete="new-password"
             value={senha}
             onChange={(evento) => setSenha(evento.target.value)}
@@ -62,7 +62,7 @@ export default function RedefinirSenha({ token, onConcluido, onCancelar }) {
           <input
             type="password"
             required
-            minLength={12}
+            minLength={6}
             autoComplete="new-password"
             value={confirmacao}
             onChange={(evento) => setConfirmacao(evento.target.value)}
