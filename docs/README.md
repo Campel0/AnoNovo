@@ -147,6 +147,8 @@ VITE_API_URL=http://localhost:3000
 - [x] Controller de consulta usa a identidade JWT do comprador
 - [x] Componente lista pedidos, status, dados de pagamento pendente e códigos liberados
 - [x] Integrar a lista de pedidos à tela autenticada
+- [x] Repositório permite informar pagamento uma vez; pedido vencido passa a expirado, sem aprovação automática
+- [ ] Criar serviço, rota e ação na interface para informar pagamento
 - [ ] Organizar a API em camadas
 - [ ] Pedido, pagamento, painel admin, códigos e e-mail
 - [ ] Portaria, open bar pós-compra, testes, publicação
