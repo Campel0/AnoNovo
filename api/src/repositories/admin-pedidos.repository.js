@@ -26,7 +26,9 @@ export async function listarPedidosEmAnalise() {
        ) as ingressos
      from public.pedidos as p
      join public.usuarios as u on u.id = p.comprador_id
-     left join public.ingressos as i on i.pedido_id = p.id
+     left join public.ingressos as i
+       on i.pedido_id = p.id
+       or i.id = p.upgrade_ingresso_id
      where p.status = 'EM_ANALISE'
      group by p.id, u.id
      order by p.pagamento_informado_em asc`,

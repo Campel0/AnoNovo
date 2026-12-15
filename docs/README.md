@@ -182,6 +182,7 @@ VITE_API_URL=http://localhost:3000
 - [x] Comprador pode avisar que fez o Pix; a interface atualiza a situação para análise manual
 - [x] Middleware de autorização por papel criado; papel vem do usuário carregado pelo JWT no Neon
 - [x] Repositório administrativo lista pedidos em análise e dados necessários para conferir o pagamento
+- [x] Fila admin inclui o ingresso original quando o pedido é upgrade de open bar
 - [x] Repositório decide pedido em transação; aprovação gera códigos únicos e recusa guarda motivo
 - [x] Serviço valida decisão, exige motivo para recusa e rejeita pedidos fora de análise
 - [x] Controller de decisão usa o ID do administrador autenticado
