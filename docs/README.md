@@ -150,7 +150,8 @@ VITE_API_URL=http://localhost:3000
 - [x] Repositório permite informar pagamento uma vez; pedido vencido passa a expirado, sem aprovação automática
 - [x] Serviço valida o pedido e só retorna sucesso quando o estado fica em análise
 - [x] Controller recebe o pedido pelo parâmetro e usa o comprador autenticado
-- [ ] Criar rota e ação na interface para informar pagamento
+- [x] Rota `POST /pedidos/:id/pagamento` criada com autenticação e limite de tentativas
+- [ ] Adicionar ação na interface para informar pagamento
 - [ ] Organizar a API em camadas
 - [ ] Pedido, pagamento, painel admin, códigos e e-mail
 - [ ] Portaria, open bar pós-compra, testes, publicação
