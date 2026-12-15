@@ -124,6 +124,7 @@ VITE_API_URL=http://localhost:3000
 - [x] Tela de login por link (será substituída)
 - [x] Migração inicial do Neon versionada em `database/migrations/001_inicial.sql`
 - [x] Banco Neon criado e migração inicial aplicada
+- [x] Dependências base da autenticação instaladas (`bcryptjs`, `jose`, `zod`, `express-rate-limit`, `helmet`)
 - [ ] Cadastro e login próprios
 - [ ] Organizar a API em camadas
 - [ ] Pedido, pagamento, painel admin, códigos e e-mail
