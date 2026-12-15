@@ -26,7 +26,7 @@ Cronograma sugerido: testes em 19 e 20/12, vendas a partir de 21/12, até 30/12.
 | E-mail pelo Supabase           | Nodemailer com SMTP do Gmail (senha de app)       |
 
 E-mail só é necessário para enviar o ingresso, depois que o admin aprova. Cadastro e login não dependem dele.
-O código atual (mais abaixo) ainda usa Supabase e precisa ser migrado.
+Os exemplos de código da implementação anterior, mais abaixo, ainda mostram trechos do Supabase e são apenas referência histórica; o código ativo foi migrado para a API própria e Neon.
 
 ## Regras de negócio
 
@@ -120,8 +120,8 @@ VITE_API_URL=http://localhost:3000
 
 - [x] `.gitignore` configurado para ignorar dependências, arquivos `.env` e saídas de build; repositório próprio do projeto
 - [x] API conectada ao Neon; `/precos` confirmou entrada, open bar e combo
-- [ ] Migrar autenticação da API e do front-end do Supabase para login próprio
-- [x] Tela de login por link (será substituída)
+- [x] Migrar autenticação da API e do front-end do Supabase para login próprio
+- [x] Tela antiga de login por link removida; interface usa cadastro e senha pela API
 - [x] Migração inicial do Neon versionada em `database/migrations/001_inicial.sql`
 - [x] Banco Neon criado e migração inicial aplicada
 - [x] Dependências base da autenticação instaladas (`bcryptjs`, `jose`, `zod`, `express-rate-limit`, `helmet`)
