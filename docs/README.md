@@ -120,6 +120,7 @@ VITE_API_URL=http://localhost:3000
 
 - [x] `.gitignore` configurado para ignorar dependências, arquivos `.env` e saídas de build; repositório próprio do projeto
 - [x] API conectada ao Neon; `/precos` confirmou entrada, open bar e combo
+- [x] Pool PostgreSQL valida certificados TLS e tem limites de conexões
 - [x] Migrar autenticação da API e do front-end do Supabase para login próprio
 - [x] Tela antiga de login por link removida; interface usa cadastro e senha pela API
 - [x] Migração inicial do Neon versionada em `database/migrations/001_inicial.sql`
@@ -228,9 +229,9 @@ O valor e a chave Pix começam como `NULL`, sem placeholders. A chave Pix do org
 
 O banco reforça as restrições de cada linha, mas as regras entre vários ingressos precisam ser aplicadas pela API: 1 a 5 ingressos por pedido, limite de 150 pessoas com transação e `SELECT ... FOR UPDATE` na configuração, cálculo de preços pela tabela, transições de status autorizadas por papel e baixa em uma operação atômica. A migração não cria usuários admin: após o cadastro do organizador, o papel deve ser alterado diretamente no banco, nunca pelo cliente.
 
-## Código atual
+## Snapshot da implementação anterior (referência histórica)
 
-### API (atual)
+### API (antiga)
 
 #### `.gitignore`
 
@@ -339,7 +340,7 @@ export async function exigirLogin(req, res, next) {
 }
 ```
 
-### Front-end (atual)
+### Front-end (antigo)
 
 #### `web/package.json`
 
