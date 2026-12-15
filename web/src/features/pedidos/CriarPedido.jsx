@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../../lib/api.js';
+import DadosPix from './DadosPix.jsx';
 
 const TIPOS = [
   { valor: 'entrada', nome: 'Entrada' },
@@ -108,11 +109,11 @@ export default function CriarPedido({ precos = [] }) {
           Situação: <strong>{pedido.status}</strong>
         </p>
         <p>Faça o Pix para:</p>
-        <p>Recebedor: {pagamento.recebedor}</p>
-        <p>Banco: {pagamento.banco}</p>
-        <p className="break-all font-mono">
-          Chave Pix: {pagamento.chavePix}
-        </p>
+        <DadosPix
+          recebedor={pagamento.recebedor}
+          banco={pagamento.banco}
+          chave={pagamento.chavePix}
+        />
         <p className="text-sm">
           O pedido aguarda o pagamento e expira em 24 horas. A aprovação será
           feita após a conferência do pagamento.

@@ -132,7 +132,7 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 - **E-mail de verificação:** o acesso ao Neon foi restabelecido (`/ready` respondeu HTTP 200). A causa era `ReferenceError: text is not defined` em `api/src/config/email.js`; corrigi o mapeamento de `texto` para `text`. Após a correção, o SMTP aceitou a mensagem e o organizador confirmou que o e-mail chegou à caixa de entrada.
 - **Contas de teste:** as duas contas de convidado foram excluídas sem pedidos ou ingressos vinculados. O organizador cadastrou e confirmou uma conta depois; a pedido dele, essa conta também foi removida sem dados vinculados. O Neon está sem usuários para um novo cadastro.
 - **Recuperação de senha:** fluxo implementado na API e na tela de login; a migration `003_recuperacao_senha.sql` está aplicada no Neon e foram confirmados a coluna `sessao_versao`, a tabela e o índice. Não há tokens de recuperação pendentes.
-- **Pagamento Pix:** chave, banco e recebedor foram configurados na linha de `public.configuracao` do Neon; a verificação confirmou os três campos sem imprimir seus valores. Os três preços estão cadastrados e as vendas estão abertas. Ainda falta confirmar a criação de um pedido na interface.
+- **Pagamento Pix:** chave, banco e recebedor foram configurados na linha de `public.configuracao` do Neon; a grafia do recebedor foi corrigida e verificada sem imprimir o nome ou a chave. Os três preços estão cadastrados e as vendas estão abertas. As telas agora exibem botão para copiar a chave Pix. Ainda falta confirmar a criação de um pedido na interface.
 - **Ainda não verificado operacionalmente:** configuração dos papéis `admin` e `portaria` no banco, e execução ponta a ponta dos fluxos hospedados.
 - **Pendente:** não há pasta `api/tests` nem script de testes nos `package.json`; a publicação da API e do site ainda não foi confirmada no repositório.
 - **Pendente de segurança:** confirmar a rotação/invalidação de qualquer segredo anteriormente exposto e configurar os segredos no ambiente de produção. Não reutilize credenciais expostas.
@@ -149,6 +149,7 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 - [x] Migration `002_verificacao_email.sql` aplicada e verificada no Neon; coluna, tabela e índice existem e usuários existentes estão marcados como verificados
 - [x] Migration `003_recuperacao_senha.sql` aplicada no Neon; tabela de tokens de recuperação e versão de sessão verificadas
 - [x] Migration `004_banco_pix.sql` aplicada no Neon; banco Pix exibido junto ao recebedor e à chave nas telas de compra e upgrade
+- [x] Componente compartilhado de dados Pix mostra recebedor, banco e chave, com ação de copiar para a área de transferência
 - [x] Dependências base da autenticação instaladas (`bcryptjs`, `jose`, `zod`, `express-rate-limit`, `helmet`)
 - [x] Nodemailer instalado na API para envio transacional pelo Gmail SMTP
 - [x] Cadastro exige confirmação de e-mail; confirmação por token de uso único com expiração e reenvio genérico limitado, acessível na tela de login sem depender da senha

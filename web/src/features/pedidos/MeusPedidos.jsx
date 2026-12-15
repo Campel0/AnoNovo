@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../lib/api.js';
+import DadosPix from './DadosPix.jsx';
 import UpgradeOpenBar from './UpgradeOpenBar.jsx';
 
 const NOMES_STATUS = {
@@ -141,11 +142,11 @@ export default function MeusPedidos() {
                   O pagamento deve ser feito até{' '}
                   {formatarData(pedido.expira_em)}.
                 </p>
-                <p>Recebedor: {pedido.recebedor_pix}</p>
-                <p>Banco: {pedido.banco_pix}</p>
-                <p className="break-all font-mono">
-                  Chave Pix: {pedido.chave_pix}
-                </p>
+                <DadosPix
+                  recebedor={pedido.recebedor_pix}
+                  banco={pedido.banco_pix}
+                  chave={pedido.chave_pix}
+                />
                 <p className="text-sm">
                   Avise somente depois de realizar a transferência. O aviso não
                   aprova o pedido; o pagamento será conferido manualmente.

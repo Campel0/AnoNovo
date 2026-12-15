@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../../lib/api.js';
+import DadosPix from './DadosPix.jsx';
 
 const formatarPreco = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
@@ -48,9 +49,11 @@ export default function UpgradeOpenBar({ ingresso, onCriado }) {
           </strong>
           .
         </p>
-        <p>Recebedor: {pagamento.recebedor}</p>
-        <p>Banco: {pagamento.banco}</p>
-        <p className="break-all font-mono">Chave Pix: {pagamento.chavePix}</p>
+        <DadosPix
+          recebedor={pagamento.recebedor}
+          banco={pagamento.banco}
+          chave={pagamento.chavePix}
+        />
         <p className="text-sm">
           O upgrade aguarda pagamento e conferência. O open bar só será
           habilitado após a aprovação.
