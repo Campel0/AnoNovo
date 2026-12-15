@@ -43,7 +43,7 @@ export async function enviarEmail({ para, assunto, texto, html }) {
     from: `"Ingressos Ano Novo" <${usuario}>`,
     to: para,
     subject: assunto,
-    text,
+    text: texto,
     html,
   });
 }

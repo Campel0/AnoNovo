@@ -27,7 +27,11 @@ app.get('/ready', async (_req, res) => {
   try {
     await db.query('select 1');
     return res.status(200).json({ ok: true });
-  } catch {
+  } catch (erro) {
+    console.error('Falha ao verificar acesso ao Neon.', {
+      tipo: typeof erro?.name === 'string' ? erro.name : 'Error',
+      codigo: typeof erro?.code === 'string' ? erro.code : 'DESCONHECIDO',
+    });
     return res.status(503).json({ ok: false });
   }
 });
