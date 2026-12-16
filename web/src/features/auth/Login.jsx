@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api, salvarSessao } from '../../lib/api.js';
+import CampoSenha from './CampoSenha.jsx';
 
 const SEXOS = [
   { valor: 'feminino', rotulo: 'Feminino' },
@@ -230,23 +231,23 @@ export default function Login({
         </label>
 
         {!recuperacao && (
-          <label className="flex flex-col gap-1">
-            Senha
-            <input
-              type="password"
+          <div className="password-form-field">
+            <CampoSenha
+              id="auth-senha"
+              label="Senha"
               required
               minLength={cadastro ? 6 : undefined}
               autoComplete={cadastro ? 'new-password' : 'current-password'}
               value={senha}
               onChange={(evento) => setSenha(evento.target.value)}
-              className="rounded border p-3"
+              describedBy={cadastro ? 'auth-senha-ajuda' : undefined}
             />
             {cadastro && (
-              <span className="text-sm text-gray-600">
+              <span id="auth-senha-ajuda" className="text-sm text-gray-600">
                 Use pelo menos 6 caracteres.
               </span>
             )}
-          </label>
+          </div>
         )}
 
         <button

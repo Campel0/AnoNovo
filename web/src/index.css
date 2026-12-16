@@ -1023,6 +1023,62 @@ textarea:focus-visible {
   gap: 0.65rem;
 }
 
+.password-input-group,
+.password-form-field {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.password-input-group > label {
+  color: #34394d;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.password-control {
+  position: relative;
+  min-width: 0;
+}
+
+.auth-card .password-control input,
+.password-control input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0.7rem 5rem 0.7rem 0.8rem;
+  border: 1px solid #d2d6e2;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--color-ink);
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 0.4rem;
+  min-height: 36px !important;
+  padding: 0.35rem 0.5rem;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-brand-hover);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.auth-card .password-toggle {
+  color: var(--color-brand-hover);
+  text-decoration: underline;
+}
+
+.password-toggle:hover {
+  background: #f2efff;
+}
+
 .auth-card input:focus-visible,
 .auth-card select:focus-visible {
   outline: 3px solid #9e8df3;

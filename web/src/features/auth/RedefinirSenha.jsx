@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../../lib/api.js';
+import CampoSenha from './CampoSenha.jsx';
 
 export default function RedefinirSenha({ token, onConcluido, onCancelar }) {
   const [senha, setSenha] = useState('');
@@ -44,31 +45,23 @@ export default function RedefinirSenha({ token, onConcluido, onCancelar }) {
         <h1 className="text-2xl font-bold">Criar nova senha</h1>
         <p>Escolha uma senha com pelo menos 6 caracteres.</p>
 
-        <label className="flex flex-col gap-1">
-          Nova senha
-          <input
-            type="password"
-            required
-            minLength={6}
-            autoComplete="new-password"
-            value={senha}
-            onChange={(evento) => setSenha(evento.target.value)}
-            className="rounded border p-3"
-          />
-        </label>
+        <CampoSenha
+          id="nova-senha"
+          label="Nova senha"
+          minLength={6}
+          autoComplete="new-password"
+          value={senha}
+          onChange={(evento) => setSenha(evento.target.value)}
+        />
 
-        <label className="flex flex-col gap-1">
-          Confirme a nova senha
-          <input
-            type="password"
-            required
-            minLength={6}
-            autoComplete="new-password"
-            value={confirmacao}
-            onChange={(evento) => setConfirmacao(evento.target.value)}
-            className="rounded border p-3"
-          />
-        </label>
+        <CampoSenha
+          id="confirmar-nova-senha"
+          label="Confirme a nova senha"
+          minLength={6}
+          autoComplete="new-password"
+          value={confirmacao}
+          onChange={(evento) => setConfirmacao(evento.target.value)}
+        />
 
         {erro && (
           <p role="alert" className="text-sm text-red-700">
