@@ -1,13 +1,23 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { api } from '../../lib/api.js';
-import DadosPix from './DadosPix.jsx';
 
 const formatarPreco = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
   currency: 'BRL',
 });
 
+function formatarData(data) {
+  if (!data) return null;
+
+  return new Date(data).toLocaleString('pt-BR', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+    timeZone: 'America/Sao_Paulo',
+  });
+}
+
 export default function UpgradeOpenBar({ ingresso, preco, onCriado }) {
+  const tituloId = useId();
   const [aberto, setAberto] = useState(false);
   const [aceitePolitica, setAceitePolitica] = useState(false);
   const [carregando, setCarregando] = useState(false);
@@ -20,13 +30,10 @@ export default function UpgradeOpenBar({ ingresso, preco, onCriado }) {
     setCarregando(true);
 
     try {
-      const resultado = await api(
-        `/ingressos/${ingresso.id}/open-bar`,
-        {
-          method: 'POST',
-          body: JSON.stringify({ aceitePolitica }),
-        },
-      );
+      const resultado = await api(`/ingressos/${ingresso.id}/open-bar`, {
+        method: 'POST',
+        body: JSON.stringify({ aceitePolitica }),
+      });
 
       setUpgradeCriado(resultado);
       onCriado?.();
@@ -38,62 +45,74 @@ export default function UpgradeOpenBar({ ingresso, preco, onCriado }) {
   }
 
   if (upgradeCriado) {
-    const { pedido, pagamento } = upgradeCriado;
+    const { pedido } = upgradeCriado;
 
     return (
-      <div className="mt-3 space-y-2 rounded bg-gray-50 p-3">
-        <p>
-          Upgrade criado por{' '}
-          <strong>
-            {formatarPreco.format(Number(pedido.valor_total))}
-          </strong>
-          .
+      <section className="upgrade-success mt-3 space-y-3" aria-labelledby={tituloId}>
+        <div>
+          <h4 id={tituloId}>Pedido de open bar criado</h4>
+          <p role="status" aria-live="polite">
+            Ele já aparece na lista de pedidos. Use aquele pedido para conferir
+            os dados do Pix e avisar depois de transferir.
+          </p>
+        </div>
+        <div className="purchase-summary">
+          <p>
+            Valor do adicional <strong>{formatarPreco.format(Number(pedido.valor_total))}</strong>
+          </p>
+          {pedido.expira_em && (
+            <p>
+              Prazo para pagamento <strong>{formatarData(pedido.expira_em)}</strong>
+            </p>
+          )}
+        </div>
+        <p className="field-hint">
+          O open bar só será liberado depois que o pagamento do adicional for aprovado.
         </p>
-        <DadosPix
-          recebedor={pagamento.recebedor}
-          banco={pagamento.banco}
-          chave={pagamento.chavePix}
-        />
-        <p className="text-sm">
-          O upgrade aguarda pagamento e conferência. O open bar só será
-          habilitado após a aprovação.
-        </p>
-      </div>
+      </section>
     );
   }
 
   return (
-    <div className="mt-3">
+    <section className="upgrade-option mt-3" aria-labelledby={tituloId}>
       {!aberto ? (
         <div className="space-y-2">
-          <p className="text-sm">
-            A entrada deste ingresso já foi comprada. Você pode adicionar o
-            open bar por{' '}
-            {Number.isFinite(Number(preco))
+          <h4 id={tituloId}>Quer adicionar open bar?</h4>
+          <p className="field-hint">
+            A entrada deste participante já está aprovada. Você pode pedir o
+            adicional por{' '}
+            {Number.isFinite(Number(preco)) && Number(preco) > 0
               ? formatarPreco.format(Number(preco))
               : 'o preço atual'}
-            . O adicional depende do prazo de venda e da idade mínima de 18 anos
-            na data da festa.
+            . Disponível para maiores de 18 anos na data da festa, dentro do
+            prazo e sujeito à disponibilidade.
           </p>
           <button
             type="button"
             onClick={() => setAberto(true)}
-            className="rounded border px-3 py-2"
+            className="button-outline"
           >
             Adicionar open bar
           </button>
         </div>
       ) : (
-        <form onSubmit={solicitarUpgrade} className="space-y-3 rounded border p-3">
-          <label className="flex items-start gap-2">
+        <form onSubmit={solicitarUpgrade} className="upgrade-form space-y-3">
+          <h4 id={tituloId}>Confirmar adicional de open bar</h4>
+          <p>
+            Valor: <strong>
+              {Number.isFinite(Number(preco)) && Number(preco) > 0
+                ? formatarPreco.format(Number(preco))
+                : 'valor exibido no pedido'}
+            </strong>. O adicional é para este ingresso e será liberado após a
+            confirmação do pagamento.
+          </p>
+
+          <label className="policy-accept flex items-start gap-2">
             <input
               type="checkbox"
               required
               checked={aceitePolitica}
-              onChange={(evento) =>
-                setAceitePolitica(evento.target.checked)
-              }
-              className="mt-1"
+              onChange={(evento) => setAceitePolitica(evento.target.checked)}
             />
             <span>
               Aceito a política de compra. Entendo que desistências não geram
@@ -102,18 +121,18 @@ export default function UpgradeOpenBar({ ingresso, preco, onCriado }) {
           </label>
 
           {erro && (
-            <p role="alert" className="text-red-700">
+            <p role="alert" aria-live="assertive" className="notice-error">
               {erro}
             </p>
           )}
 
-          <div className="flex flex-wrap gap-2">
+          <div className="form-actions">
             <button
               type="submit"
               disabled={carregando}
-              className="rounded bg-black px-4 py-2 text-white disabled:opacity-60"
+              className="button-primary disabled:opacity-60"
             >
-              {carregando ? 'Criando upgrade...' : 'Criar upgrade'}
+              {carregando ? 'Criando pedido…' : 'Criar pedido de open bar'}
             </button>
 
             <button
@@ -123,13 +142,13 @@ export default function UpgradeOpenBar({ ingresso, preco, onCriado }) {
                 setErro('');
               }}
               disabled={carregando}
-              className="rounded border px-4 py-2 disabled:opacity-60"
+              className="button-outline disabled:opacity-60"
             >
               Cancelar
             </button>
           </div>
         </form>
       )}
-    </div>
+    </section>
   );
 }

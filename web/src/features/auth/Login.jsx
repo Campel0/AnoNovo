@@ -57,12 +57,16 @@ export default function Login({
       if (cadastro) {
         setModo('login');
         setSenha('');
-        setAviso(resposta.mensagem);
+        setAviso(
+          `${resposta.mensagem} Confira também Spam ou Lixo eletrônico. Se o e-mail não chegar, use “Não recebeu o e-mail de confirmação? Reenviar”.`,
+        );
         return;
       }
 
       if (recuperacao) {
-        setAviso(resposta.mensagem);
+        setAviso(
+          `${resposta.mensagem} Confira também Spam ou Lixo eletrônico.`,
+        );
         return;
       }
 
@@ -95,7 +99,9 @@ export default function Login({
         body: JSON.stringify({ email }),
       });
 
-      setAviso(resposta.mensagem);
+      setAviso(
+        `${resposta.mensagem} Confira a caixa de entrada, Spam e Lixo eletrônico.`,
+      );
     } catch (falha) {
       setErro(falha.message);
     } finally {
@@ -258,13 +264,13 @@ export default function Login({
         </button>
 
         {erro && (
-          <p role="alert" className="text-sm text-red-700">
+          <p role="alert" aria-live="assertive" className="notice-error text-sm">
             {erro}
           </p>
         )}
 
         {aviso && (
-          <p role="status" className="text-sm text-green-700">
+          <p role="status" aria-live="polite" className="success-feedback text-sm">
             {aviso}
           </p>
         )}

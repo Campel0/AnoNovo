@@ -270,7 +270,10 @@ export default function App() {
         />
       )}
       {tela === 'compra' && (
-        <CriarPedido precos={precos} />
+        <CriarPedido
+          precos={precos}
+          onVerPedidos={() => setTela('pedidos')}
+        />
       )}
       {tela === 'pedidos' && (
         <MeusPedidos

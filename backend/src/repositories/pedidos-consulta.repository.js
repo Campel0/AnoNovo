@@ -15,6 +15,7 @@ export async function listarPedidosDoComprador(compradorId) {
        p.criado_em,
        p.expira_em,
        p.pagamento_informado_em,
+       p.motivo_decisao,
        case
          when p.status = 'AGUARDANDO_PAGAMENTO'
           and p.expira_em > now()
