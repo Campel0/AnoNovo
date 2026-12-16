@@ -8,6 +8,13 @@ const TIPOS = [
   { valor: 'combo', nome: 'Entrada + open bar' },
 ];
 
+const LIMITE_INGRESSOS_POR_CONTA = 5;
+const STATUS_CONSUMEM_LIMITE = new Set([
+  'AGUARDANDO_PAGAMENTO',
+  'EM_ANALISE',
+  'APROVADO',
+]);
+
 const formatarPreco = new Intl.NumberFormat('pt-BR', {
   style: 'currency',
   currency: 'BRL',
@@ -35,6 +42,10 @@ function novoIngresso() {
 export default function CriarPedido({ precos = [], onVerPedidos }) {
   const tituloId = useId();
   const resultadoRef = useRef(null);
+  const [ingressosAtivos, setIngressosAtivos] = useState(null);
+  const [carregandoLimite, setCarregandoLimite] = useState(true);
+  const [erroLimite, setErroLimite] = useState('');
+  const [tentativaLimite, setTentativaLimite] = useState(0);
   const [ingressos, setIngressos] = useState([novoIngresso()]);
   const [aceitePolitica, setAceitePolitica] = useState(false);
   const [carregando, setCarregando] = useState(false);
@@ -53,6 +64,46 @@ export default function CriarPedido({ precos = [], onVerPedidos }) {
     (soma, ingresso) => soma + (valores[ingresso.tipo] || 0),
     0,
   );
+  const ingressosRestantes = ingressosAtivos === null
+    ? null
+    : Math.max(0, LIMITE_INGRESSOS_POR_CONTA - ingressosAtivos);
+
+  useEffect(() => {
+    let ativo = true;
+
+    async function consultarLimite() {
+      setCarregandoLimite(true);
+      setErroLimite('');
+
+      try {
+        const pedidos = await api('/pedidos/meus');
+        const quantidade = pedidos.reduce((totalAtivo, pedido) => {
+          if (
+            pedido.upgrade_ingresso_id ||
+            !STATUS_CONSUMEM_LIMITE.has(pedido.status)
+          ) {
+            return totalAtivo;
+          }
+
+          return totalAtivo + (Array.isArray(pedido.ingressos)
+            ? pedido.ingressos.length
+            : 0);
+        }, 0);
+
+        if (ativo) setIngressosAtivos(quantidade);
+      } catch (falha) {
+        if (ativo) setErroLimite(falha.message);
+      } finally {
+        if (ativo) setCarregandoLimite(false);
+      }
+    }
+
+    consultarLimite();
+
+    return () => {
+      ativo = false;
+    };
+  }, [tentativaLimite]);
 
   useEffect(() => {
     if (pedidoCriado) resultadoRef.current?.focus();
@@ -69,7 +120,7 @@ export default function CriarPedido({ precos = [], onVerPedidos }) {
   }
 
   function adicionarIngresso() {
-    if (ingressos.length < 5) {
+    if (ingressos.length < Math.min(5, ingressosRestantes || 0)) {
       setIngressos((atuais) => [...atuais, novoIngresso()]);
     }
   }
@@ -161,6 +212,54 @@ export default function CriarPedido({ precos = [], onVerPedidos }) {
     );
   }
 
+  if (carregandoLimite || erroLimite || ingressosRestantes === 0) {
+    return (
+      <section className="dashboard-panel purchase-limit-panel mt-6 space-y-3">
+        <span className="section-kicker">COMPRA</span>
+        <h2>Comprar ingressos</h2>
+
+        {carregandoLimite && (
+          <p role="status">Conferindo quantos ingressos sua conta ainda pode pedir…</p>
+        )}
+
+        {erroLimite && !carregandoLimite && (
+          <>
+            <p role="alert" aria-live="assertive" className="notice-error">
+              Não foi possível conferir seu limite de ingressos. Tente novamente
+              antes de preencher o pedido.
+            </p>
+            <button
+              type="button"
+              className="button-outline"
+              onClick={() => setTentativaLimite((valor) => valor + 1)}
+            >
+              Tentar novamente
+            </button>
+          </>
+        )}
+
+        {ingressosRestantes === 0 && !carregandoLimite && !erroLimite && (
+          <>
+            <p className="order-guidance">
+              Sua conta já atingiu o limite de cinco ingressos ativos. Pedidos
+              aprovados, em análise ou aguardando pagamento contam para esse
+              limite.
+            </p>
+            {onVerPedidos && (
+              <button
+                type="button"
+                className="button-primary"
+                onClick={onVerPedidos}
+              >
+                Ir para Meus pedidos
+              </button>
+            )}
+          </>
+        )}
+      </section>
+    );
+  }
+
   return (
     <section className="dashboard-panel purchase-panel mt-6 space-y-4">
       <header className="purchase-heading">
@@ -168,12 +267,15 @@ export default function CriarPedido({ precos = [], onVerPedidos }) {
           <span className="section-kicker">COMPRA</span>
           <h2>Comprar ingressos</h2>
         </div>
-        <p>Até cinco participantes por pedido.</p>
+        <p>
+          {ingressosRestantes} {ingressosRestantes === 1 ? 'ingresso disponível' : 'ingressos disponíveis'}
+        </p>
       </header>
 
       <p className="purchase-intro">
-        Preencha os dados de cada participante. Todos os tipos incluem entrada;
-        o open bar é opcional.
+        Você já tem {ingressosAtivos} de {LIMITE_INGRESSOS_POR_CONTA} ingressos
+        ativos. Preencha os dados de cada participante. Todos os tipos incluem
+        entrada; o open bar é opcional.
       </p>
 
       <form
@@ -272,7 +374,7 @@ export default function CriarPedido({ precos = [], onVerPedidos }) {
           );
         })}
 
-        {ingressos.length < 5 && (
+        {ingressos.length < Math.min(5, ingressosRestantes) && (
           <button
             type="button"
             onClick={adicionarIngresso}
