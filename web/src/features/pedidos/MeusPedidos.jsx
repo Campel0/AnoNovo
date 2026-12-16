@@ -89,7 +89,7 @@ export default function MeusPedidos({ precoOpenBar }) {
 
   return (
     <section className="dashboard-panel mt-6 space-y-4">
-      <div className="flex items-center justify-between gap-3">
+      <div className="panel-toolbar flex items-center justify-between gap-3">
         <h2 className="text-xl font-semibold">Meus pedidos</h2>
         <button
           type="button"

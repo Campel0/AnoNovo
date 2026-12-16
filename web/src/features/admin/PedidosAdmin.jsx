@@ -114,7 +114,7 @@ export default function PedidosAdmin() {
 
   return (
     <section className="mt-10 space-y-6 border-t pt-6">
-      <div className="flex items-center justify-between gap-3">
+      <div className="panel-toolbar flex items-center justify-between gap-3">
         <h2 className="text-xl font-semibold">Administração de pedidos</h2>
         <button
           type="button"

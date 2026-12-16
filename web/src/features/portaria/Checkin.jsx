@@ -63,7 +63,7 @@ export default function Checkin({ onSair }) {
 
   return (
     <main className="mx-auto max-w-lg space-y-6 p-4">
-      <header className="flex items-center justify-between gap-4">
+      <header className="checkin-header flex items-center justify-between gap-4">
         <h1 className="text-2xl font-bold">Portaria — check-in</h1>
         <button type="button" onClick={onSair} className="underline">
           Sair
