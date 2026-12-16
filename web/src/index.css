@@ -535,9 +535,9 @@ textarea:focus-visible {
   scroll-margin-top: 1rem;
 }
 
-.purchase-panel:focus,
 .purchase-success:focus {
-  outline: none;
+  outline: 3px solid var(--color-brand);
+  outline-offset: 3px;
 }
 
 .purchase-heading {
