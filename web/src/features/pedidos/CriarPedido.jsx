@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { api } from '../../lib/api.js';
 import DadosPix from './DadosPix.jsx';
 import PassosPagamento from './PassosPagamento.jsx';
+import ReferenciaPedido from './ReferenciaPedido.jsx';
 
 const TIPOS = [
   { valor: 'entrada', nome: 'Entrada' },
@@ -182,6 +183,8 @@ export default function CriarPedido({ precos = [], onVerPedidos }) {
             </p>
           </div>
         </div>
+
+        <ReferenciaPedido pedidoId={pedido.id} />
 
         <div className="purchase-summary" aria-label="Resumo do pedido">
           <p>

@@ -825,9 +825,46 @@ textarea:focus-visible {
   text-transform: uppercase;
 }
 
-.order-header h3 {
-  margin: 0.2rem 0 0;
-  font-size: 1.1rem;
+.order-reference {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.order-reference > div {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.order-reference > div > span {
+  color: var(--color-muted);
+  font-size: 0.78rem;
+}
+
+.order-reference-code {
+  width: fit-content;
+  padding: 0.35rem 0.55rem;
+  border-radius: 7px;
+  background: #f2efff;
+  color: #39268d;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.order-reference > .field-hint {
+  flex: 1 1 100%;
+}
+
+.order-reference-compact {
+  gap: 0.45rem;
+}
+
+.order-reference-compact .button-outline {
+  min-height: 44px;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.82rem;
 }
 
 .status-badge {

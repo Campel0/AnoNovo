@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../../lib/api.js';
 import DadosPix from './DadosPix.jsx';
 import PassosPagamento from './PassosPagamento.jsx';
+import ReferenciaPedido from './ReferenciaPedido.jsx';
 import UpgradeOpenBar from './UpgradeOpenBar.jsx';
 
 const STATUS_PEDIDO = {
@@ -190,7 +191,7 @@ export default function MeusPedidos({ precoOpenBar }) {
               <header className="order-header">
                 <div>
                   <p className="order-eyebrow">{upgrade ? 'Adicional de open bar' : 'Pedido'}</p>
-                  <h3>#{pedido.id.slice(0, 8)}</h3>
+                  <ReferenciaPedido pedidoId={pedido.id} compact />
                 </div>
                 <span
                   className={`status-badge ${status.classe}`}
