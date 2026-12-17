@@ -13,10 +13,9 @@
 
 ## Projeto
 
-Venda de ingressos da festa de 31/12/2026. Pix direto na chave do organizador, conferência manual, código de 6 caracteres enviado por e-mail e baixado na portaria.
-Evento em 31/12/2026, a partir das 20h, no SHA – Conjunto 4, Chácara 73 (Arniqueiras). Suporte: Wellington Campelo, WhatsApp (61) 99230-8433.
-Ambiente: Windows, Node 24, pasta `C:\Users\Welli\Desktop\AnoNovo`.
-Cronograma sugerido: testes em 19 e 20/12, vendas a partir de 21/12, até 30/12.
+Aplicação web para venda e gestão dos ingressos da festa de 31/12/2026. O pagamento é por Pix direto ao organizador e conferido manualmente. Após a aprovação, cada ingresso recebe um código enviado por e-mail e validado uma única vez pela portaria.
+Evento: 31/12/2026, a partir das 20h, no SHA – Conjunto 4, Chácara 73 (Arniqueiras). Suporte: Wellington Campelo, WhatsApp (61) 99230-8433.
+Ambiente de desenvolvimento documentado: Windows e Node.js 24.x. O cronograma de vendas é informação operacional e deve ser confirmado com o organizador; datas sugeridas anteriormente neste documento não são mais um plano vigente.
 
 ## Arquitetura atual
 
@@ -25,7 +24,7 @@ Cronograma sugerido: testes em 19 e 20/12, vendas a partir de 21/12, até 30/12.
 | Banco          | PostgreSQL no Neon                                                |
 | Autenticação   | Cadastro e login próprios na API com e-mail e senha              |
 | Confirmação    | Link de uso único enviado por SMTP antes do primeiro login        |
-| E-mail ingresso | Nodemailer pela API usando SMTP configurado no ambiente           |
+| E-mail de ingresso | Nodemailer pela API usando SMTP configurado no ambiente           |
 
 O cadastro exige confirmação do e-mail antes de liberar o login. O e-mail também é usado para enviar os ingressos depois da aprovação do pagamento.
 Os exemplos de código da implementação anterior, mais abaixo, ainda mostram trechos do Supabase e são apenas referência histórica; o código ativo foi migrado para a API própria e Neon.
@@ -44,7 +43,7 @@ Os exemplos de código da implementação anterior, mais abaixo, ainda mostram t
 - Sem reembolso por desistência, salvo quando a lei obrigar (arrependimento em compra online, festa cancelada). Exigir aceite.
 - Dados mantidos após a festa, com acesso restrito (LGPD).
 
-## Arquitetura alvo
+## Arquitetura implantada no código
 
 ```
 React + Vite + Tailwind
@@ -56,7 +55,7 @@ PostgreSQL no Neon
 
 O navegador nunca acessa o banco.
 
-## Pastas alvo
+## Estrutura principal atual
 
 ```
 AnoNovo/
@@ -72,19 +71,19 @@ AnoNovo/
 └── docs/
 ```
 
-## Rotas
+## Rotas da API
 
 | Método e rota                                                                               | Perfil    |
 | ------------------------------------------------------------------------------------------- | --------- |
-| POST /auth/cadastro, POST /auth/login                                                       | Público   |
-| POST /auth/verificar-email, POST /auth/verificacao/reenviar                                  | Público   |
-| POST /auth/senha/recuperar, POST /auth/senha/redefinir                                      | Público   |
-| GET /precos                                                                                 | Público   |
-| GET /me                                                                                     | Logado    |
-| POST /pedidos, GET /pedidos/meus, POST /pedidos/:id/pagamento                               | Convidado |
-| POST /ingressos/:id/open-bar                                                                | Convidado |
-| GET /admin/pedidos, GET /admin/pedidos/ingressos-aprovados, POST /admin/pedidos/:id/decisao, POST /admin/pedidos/:id/reenviar-email | Admin |
-| GET /portaria/ingressos/:codigo, POST /portaria/ingressos/:codigo/baixa                     | Portaria  |
+| `POST /auth/cadastro`, `POST /auth/login` | Público |
+| `POST /auth/verificar-email`, `POST /auth/verificacao/reenviar` | Público |
+| `POST /auth/senha/recuperar`, `POST /auth/senha/redefinir` | Público |
+| `GET /precos`, `GET /health`, `GET /ready` | Público |
+| `GET /me` | Autenticado |
+| `POST /pedidos`, `GET /pedidos/meus`, `POST /pedidos/:id/pagamento` | Comprador autenticado |
+| `POST /ingressos/:id/open-bar` | Comprador autenticado |
+| `GET /admin/pedidos`, `GET /admin/pedidos/ingressos-aprovados`, `GET /admin/pedidos/emails-pendentes`, `POST /admin/pedidos/:id/decisao`, `POST /admin/pedidos/:id/reenviar-email` | Admin |
+| `GET /portaria/ingressos/:codigo`, `POST /portaria/ingressos/:codigo/baixa` | Portaria |
 
 ## Requisitos de segurança
 
@@ -122,17 +121,19 @@ SMTP_PASS=senha-de-app
 VITE_API_URL=http://localhost:3000
 ```
 
-## Publicação no Vercel
+## Desenvolvimento local e publicação no Vercel
 
-O projeto usa um único projeto Vercel: o Express é publicado como Function e o build do Vite é gerado em `public/`, servido pela CDN no mesmo domínio. O código-fonte da API fica em `backend/`, pois o Vercel interpreta JavaScript em `api/` como funções independentes e o plano Hobby limita cada implantação a 12. As credenciais locais continuam em `api/.env`. Em produção, o frontend usa a própria origem para chamar a API; não configure `VITE_API_URL` no Vercel. Inicie os servidores locais com `npm run dev:web` e `npm run dev:api` na raiz.
+O projeto usa um único projeto Vercel: o Express é publicado como Function e o build do Vite é gerado em `public/`, servido no mesmo domínio. O código-fonte da API fica em `backend/`; manter este diretório evita a criação automática de muitas funções independentes a partir de arquivos dentro de `api/`. As credenciais locais ficam em `api/.env` (arquivo ignorado pelo Git). Em produção, o frontend usa a própria origem para chamar a API; não configure `VITE_API_URL` no Vercel. Na raiz, `npm run dev:api` inicia a API e `npm run dev:web` inicia o Vite.
 
-Importe `Campel0/AnoNovo` no Vercel com o diretório raiz `./` e mantenha o preset Express. Antes do deploy de produção, configure no ambiente **Production** as variáveis `DATABASE_URL` (string pooled do Neon), `JWT_SECRET` (segredo aleatório forte), `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` e `SMTP_PASS`. Configure `WEB_URL` com `https://anonovo-mu.vercel.app` (ou o domínio público definitivo). Essa variável define para onde os links de confirmação e recuperação de senha levam. Nunca use `http://localhost:5173` no ambiente Production; localhost só funciona no computador de quem executa o site. Em produção, o código ignora `WEB_URL` local e usa o domínio de produção da Vercel ou o domínio público padrão. Não cadastre segredos com prefixo `VITE_`, pois essas variáveis são incorporadas ao JavaScript público.
+O repositório é `Campel0/AnoNovo`; a configuração versionada em [`vercel.json`](../vercel.json) usa o preset Express e `npm run build`. O build do Vite fica em `public/`, e `index.js` encaminha `/` para o frontend. Não configure `outputDirectory` no painel Vercel. Configure no ambiente **Production** `DATABASE_URL` (string pooled do Neon), `JWT_SECRET`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` e `WEB_URL` com o domínio público. `WEB_URL` define a origem dos links de confirmação e recuperação de senha; o código ignora uma URL local em produção e usa o domínio de produção Vercel ou `https://anonovo-mu.vercel.app`. Não cadastre segredos com prefixo `VITE_`, pois essas variáveis são incorporadas ao JavaScript público. O site já teve URLs de produção compartilhadas pelo organizador, mas o acesso público e os fluxos hospedados precisam ser verificados no próprio Vercel após cada alteração de configuração.
 
-O servidor não habilita CORS em produção, pois o site e a API compartilham a mesma origem. As respostas recebem cabeçalhos de segurança, o proxy confiável fica limitado a um salto e o pool PostgreSQL usa até três conexões por instância. O envio SMTP é aguardado antes da resposta da Function. Depois do primeiro deploy, confira `/health`, `/ready`, `/precos`, cadastro, confirmação de e-mail, login, pedido e fluxo de aprovação. Não considerar o serviço publicado até confirmar que `/ready` responde `200` e que o fluxo de e-mail funciona no domínio real.
+O servidor não habilita CORS em produção, pois o site e a API compartilham a mesma origem. As respostas recebem cabeçalhos de segurança, o proxy confiável fica limitado a um salto e o pool PostgreSQL usa até três conexões por instância. O envio SMTP é aguardado antes da resposta da Function. Após cada deploy ou alteração de ambiente, confira `/health` (processo), `/ready` (conexão com o Neon), `/precos` e os fluxos de cadastro, e-mail, login, pedido, aprovação e check-in.
 
 Os limitadores `express-rate-limit` atuais guardam contadores em memória por instância. Em serverless eles são uma proteção básica por instância, não um limite global compartilhado; antes de tráfego público significativo, configure limites no Vercel Firewall ou um armazenamento compartilhado para tentativas de autenticação.
 
-## Situação atual do projeto
+## Estado atual documentado
+
+Atualizado em 17/12/2026. O estado do código abaixo foi conferido no repositório; estados de serviços externos (Neon, SMTP e Vercel) refletem as verificações registradas durante o trabalho e precisam ser confirmados diretamente nos respectivos painéis quando houver mudança de configuração.
 
 - **Navegação do comprador:** a entrada pública agora começa na tela principal com preços e informações do evento; o fluxo autenticado foi dividido em “Início”, “Comprar ingresso” e “Meus pedidos”. A tela de pedidos continua carregando a lista da conta autenticada.
 - **Informações do evento:** data, horário (20h), local (SHA – Conjunto 4, Chácara 73, Arniqueiras) e suporte (Wellington Campelo, WhatsApp (61) 99230-8433) foram informados pelo organizador e exibidos na tela principal.
@@ -145,20 +146,15 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 
 - **Confirmado no repositório:** API organizada em rotas, controllers, services e repositories; autenticação própria; pedidos, pagamento manual, painel administrativo, e-mail de ingressos e reenvio, upgrade de open bar e check-in da portaria.
 - **Confirmado no repositório:** migração SQL versionada, interfaces web para login, pedidos, upgrade, administração e portaria, e endpoints de saúde, preços e sessão.
-- **Informado pelo organizador:** projeto e tabelas do Neon foram criados; o novo `JWT_SECRET` foi colocado no `.env` local. Os arquivos `.env` não foram lidos para confirmar valores.
-- **Conexão local atual:** o processo da API foi iniciado com acesso de rede autorizado; `/ready` respondeu `200 { ok: true }` e `/precos` devolveu os três valores cadastrados. O Vite local respondeu `200` em `http://localhost:5173/`. O processo anterior retornava `EACCES` ao tentar abrir conexão TCP com o Neon.
+- **Conexão com o Neon:** a última verificação registrada de `/ready` retornou `200 { ok: true }`, e `/precos` retornou os preços cadastrados. Isso é um registro da verificação anterior, não uma garantia de disponibilidade atual.
 - **Limite por conta:** cada conta pode manter até cinco ingressos em pedidos aguardando pagamento ainda válidos, em análise ou aprovados. Pedidos expirados, recusados, cancelados e reembolsados deixam de consumir o limite; upgrades de open bar não criam ingresso adicional.
 - **E-mail de verificação:** o acesso ao Neon foi restabelecido (`/ready` respondeu HTTP 200). A causa era `ReferenceError: text is not defined` em `backend/src/config/email.js`; corrigi o mapeamento de `texto` para `text`. Após a correção, o SMTP aceitou a mensagem e o organizador confirmou que o e-mail chegou à caixa de entrada.
-- **Conta do organizador:** papel `admin` foi reconfigurado no Neon a pedido do organizador, após o teste temporário com papel `convidado`.
-- **Dados de teste da conta admin:** a pedido do organizador, os quatro pedidos de teste foram excluídos do Neon (dois aprovados, um recusado e um cancelado; R$ 130,00 aprovados). Não havia ingressos vinculados no momento da limpeza. A conta e o papel `admin` foram mantidos; a conta ficou sem pedidos e ingressos, e esses pedidos deixaram de compor a arrecadação exibida no painel.
-- **Pedido em análise sem ingresso:** a API responde `409` e o painel desabilita a aprovação de pedidos sem ingresso associado. O pedido de teste sem ingresso foi removido junto com os demais dados de teste da conta admin.
 - **Painel administrativo:** lista de ingressos aprovados mostra tipo (entrada, combo ou upgrade), valor final do comprovante, participante, código, estado de uso e nome/e-mail do comprador; CPF não é exposto. O resumo financeiro soma os pedidos aprovados, incluindo upgrades de open bar.
 - **Recuperação de senha:** fluxo implementado na API e na tela de login; a migration `003_recuperacao_senha.sql` está aplicada no Neon e foram confirmados a coluna `sessao_versao`, a tabela e o índice. Não há tokens de recuperação pendentes.
-- **Pagamento Pix:** chave, banco e recebedor foram configurados na linha de `public.configuracao` do Neon; a grafia do recebedor foi corrigida e verificada sem imprimir o nome ou a chave. Os três preços estão cadastrados e as vendas estão abertas. As telas agora exibem botão para copiar a chave Pix. Ainda falta confirmar a criação de um pedido na interface.
-- **Deploy Vercel preparado:** workspace npm e lockfile na raiz, `index.js` importa Express diretamente e exporta a aplicação como serverless, redireciona `/` para o `index.html` estático, e o build Vite em `public/` está incluído no deploy. A API usa a mesma origem em produção; CORS fica restrito ao desenvolvimento local e há cabeçalhos de segurança. Não defina `outputDirectory` no Vercel: o entrypoint Express fica na raiz e o Vercel serve `public/` pela CDN. Os bindings Linux x64 GNU do Rolldown, Tailwind e Lightning CSS estão declarados como dependências opcionais para não depender dos bindings que o lockfile Windows omite. `npm run build` concluiu localmente; `npm ci --dry-run --os=linux --cpu=x64` confirmou que o lockfile seleciona os três pacotes Linux.
-- **Ainda não publicado:** a CLI Vercel está sem autenticação nesta máquina e o projeto ainda não foi vinculado; as variáveis de produção precisam ser cadastradas no painel antes de um deploy funcional. A publicação e os fluxos hospedados continuam pendentes.
-- **Pendente:** não há pasta `backend/tests` nem script de testes nos `package.json`; o fluxo de produção ainda precisa ser verificado após configurar e publicar o projeto.
-- **Pendente de segurança:** confirmar a rotação/invalidação de qualquer segredo anteriormente exposto e configurar os segredos no ambiente de produção. Não reutilize credenciais expostas.
+- **Pix:** a interface usa os dados de pagamento enviados pela API e oferece ação para copiar a chave; os dados bancários não devem ser copiados para documentação ou Git.
+- **Deploy:** Vercel está configurado no repositório para uma Function Express e assets estáticos do Vite. Já houve URLs de produção compartilhadas; build bem-sucedido ou existência de URL não comprovam que variáveis, banco, e-mail e acesso público estejam corretos agora.
+- **Validação pendente:** os `package.json` não definem script de testes automatizados. Confirmar após deploy `/health`, `/ready`, `/precos`, cadastro, confirmação e recuperação de e-mail, login, pedido, aprovação, reenvio e check-in.
+- **Segredos:** nenhum arquivo `.env` foi lido nesta atualização. Confira no provedor de e-mail, Neon e Vercel se as credenciais ativas são as atuais e se qualquer segredo anteriormente exposto foi rotacionado; não registre valores neste documento.
 
 ### Implementação registrada no código
 
@@ -277,12 +273,12 @@ O código-fonte dos fluxos principais está implementado. Isso não confirma, po
 
 | Área          | Estado desta atualização                                                                    |
 | ------------- | ------------------------------------------------------------------------------------------- |
-| `backend/src`     | Revisão estática concluída e achados implementados; falta validar com testes                   |
-| `backend/tests`   | Pasta e script de testes não encontrados; criação e execução pendentes                     |
-| `web/src`     | Arquivos das telas identificados; revisão de estados de erro, acessibilidade e celular pendente |
-| `database`    | Migração identificada; revisão detalhada de restrições, índices e consistência pendente     |
-| `docs` e raiz | Este README atualizado; revisão de PDFs antigos, histórico Git e dependências pendente      |
-| Geral         | Teste operacional, privacidade, segredos, publicação e plano para o dia do evento pendentes |
+| `backend/src` | Revisão estática registrada; não substitui testes automatizados |
+| `backend/tests` | Não há pasta nem script de testes automatizados no estado atual do repositório |
+| `web/src` | Melhorias de UX e responsividade foram registradas acima; compra e pedidos autenticados ainda precisam de validação manual em aparelho real |
+| `database` | Migrations versionadas em `database/migrations/`; validar a versão aplicada diretamente no Neon quando necessário |
+| `docs` e raiz | README alinhado à estrutura, rotas e configuração versionadas; snapshots antigos estão identificados como históricos |
+| Geral | Validar deploy, credenciais no provedor e fluxos reais antes de considerar operação confirmada |
 
 ### Revisão estática da API (`backend/src`) — 15/12/2026
 
@@ -310,7 +306,7 @@ Foram lidos os arquivos versionados de configuração, servidor, rotas, controll
 
 ## Documentos anteriores
 
-Os PDFs de arquitetura, requisitos e divulgação são documentos anteriores e ainda citam Supabase ou autenticação por link. Eles não descrevem a implementação atual; este README e o código versionado são as referências do estado do projeto. Atualizar os PDFs continua pendente.
+Os PDFs de arquitetura, requisitos e divulgação são documentos anteriores e ainda citam Supabase ou autenticação por link. Eles não descrevem a implementação atual; este README e o código versionado são as referências do estado do projeto. A atualização dos PDFs não foi incluída nesta revisão.
 
 ## Migrações SQL (Neon)
 
