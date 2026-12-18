@@ -1,3 +1,4 @@
+// Estudo: Traduz operações de autenticação para respostas HTTP.
 import {
   cadastrar as cadastrarUsuario,
   entrar as autenticarUsuario,

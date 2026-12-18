@@ -1,3 +1,4 @@
+// Estudo: Recebe a decisão do admin e associa a ação à sua identidade autenticada.
 import {
   decidirPedido as decidirPedidoService,
 } from '../services/admin-decisao.service.js';

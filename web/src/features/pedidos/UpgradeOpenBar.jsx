@@ -1,3 +1,4 @@
+// Estudo: Solicita open bar adicional para ingresso já aprovado.
 import { useId, useState } from 'react';
 import { api } from '../../lib/api.js';
 

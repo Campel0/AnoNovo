@@ -1,3 +1,4 @@
+// Estudo: Ponto de montagem do React no elemento root do documento HTML.
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import './index.css';

@@ -1,3 +1,4 @@
+// Estudo: Valida e encaminha o aviso de pagamento feito pelo comprador.
 import { z } from 'zod';
 import {
   informarPagamentoDoComprador,

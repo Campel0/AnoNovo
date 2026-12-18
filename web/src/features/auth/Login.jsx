@@ -1,3 +1,4 @@
+// Estudo: Tela de acesso e entrada nos fluxos de cadastro/recuperação.
 import { useEffect, useState } from 'react';
 import { api, salvarSessao } from '../../lib/api.js';
 import CampoSenha from './CampoSenha.jsx';

@@ -1,3 +1,4 @@
+// Estudo: Lista os pedidos do comprador autenticado.
 import {
   listarPedidos as listarPedidosService,
 } from '../services/pedidos-consulta.service.js';

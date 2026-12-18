@@ -1,3 +1,4 @@
+// Estudo: Define nova senha a partir do token temporário de recuperação.
 import { useState } from 'react';
 import { api } from '../../lib/api.js';
 import CampoSenha from './CampoSenha.jsx';

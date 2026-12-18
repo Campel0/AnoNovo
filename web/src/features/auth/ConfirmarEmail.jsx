@@ -1,3 +1,4 @@
+// Estudo: Confirma endereço usando o token recebido no link de e-mail.
 import { useState } from 'react';
 import { api } from '../../lib/api.js';
 

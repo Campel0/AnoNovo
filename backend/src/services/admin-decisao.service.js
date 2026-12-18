@@ -1,3 +1,4 @@
+// Estudo: Valida a decisão admin; depois do commit tenta enviar os ingressos por e-mail.
 import { z } from 'zod';
 import {
   decidirPedido as gravarDecisao,
@@ -78,6 +79,7 @@ export async function decidirPedido({
     return pedido;
   }
 
+  // O pedido já está aprovado no banco: SMTP indisponível é tratado como reenvio pendente.
   let emailEnviado = false;
 
   try {

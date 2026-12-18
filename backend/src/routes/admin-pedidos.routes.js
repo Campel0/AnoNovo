@@ -1,3 +1,4 @@
+// Estudo: Rotas do painel admin para fila, decisões, ingressos e reenvio de e-mails.
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import {

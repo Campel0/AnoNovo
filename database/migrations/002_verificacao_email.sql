@@ -1,3 +1,4 @@
+-- Estudo: Adiciona tokens de confirmação e estado verificado às contas existentes.
 BEGIN;
 
 ALTER TABLE public.usuarios

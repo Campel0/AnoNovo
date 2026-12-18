@@ -1,3 +1,4 @@
+// Estudo: Autoriza apenas os papéis declarados pela rota após autenticação bem-sucedida.
 export function exigirPapel(...papeisPermitidos) {
   return function verificarPapel(req, res, next) {
     if (!req.usuario) {

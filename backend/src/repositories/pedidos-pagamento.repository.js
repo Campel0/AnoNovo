@@ -1,3 +1,4 @@
+// Estudo: Altera o estado do pedido quando o comprador informa o pagamento.
 import { db } from '../config/db.js';
 import { criarGerenciadorTransacao } from './transacao.js';
 

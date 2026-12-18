@@ -1,3 +1,4 @@
+// Estudo: Valida o pedido e coordena o reenvio de e-mail após aprovação.
 import { z } from 'zod';
 import {
   enviarIngressosAprovados,

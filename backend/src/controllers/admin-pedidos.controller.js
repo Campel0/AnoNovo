@@ -1,3 +1,4 @@
+// Estudo: Fornece ao painel a fila e os ingressos aprovados.
 import {
   obterIngressosAprovados,
   obterFilaPedidos,

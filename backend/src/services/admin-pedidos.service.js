@@ -1,3 +1,4 @@
+// Estudo: Coordena as leituras da fila de análise e dos ingressos aprovados.
 import {
   listarIngressosAprovados,
   listarPedidosEmAnalise,

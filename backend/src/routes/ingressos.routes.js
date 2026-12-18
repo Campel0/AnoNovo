@@ -1,3 +1,4 @@
+// Estudo: Rotas autenticadas de upgrade de open bar em um ingresso existente.
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { criarUpgrade } from '../controllers/open-bar-upgrade.controller.js';

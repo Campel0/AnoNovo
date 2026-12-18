@@ -1,3 +1,4 @@
+// Estudo: Valida código e traduz o resultado da consulta/baixa da portaria.
 import {
   baixarIngressoPorCodigo,
   buscarIngressoPorCodigo,

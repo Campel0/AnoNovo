@@ -1,3 +1,4 @@
+// Estudo: Monta o link temporário e envia instruções de redefinição de senha.
 import { enviarEmail } from '../config/email.js';
 import { obterUrlWeb } from '../config/url-web.js';
 

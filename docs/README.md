@@ -71,6 +71,26 @@ AnoNovo/
 └── docs/
 ```
 
+## Guia de estudo do código
+
+Leia o projeto seguindo o caminho de uma requisição. Cada camada tem uma responsabilidade para facilitar a manutenção:
+
+1. **Inicialização e configuração:** [`index.js`](../index.js) entrega os arquivos da interface e a aplicação Express na Vercel; [`backend/src/server.js`](../backend/src/server.js) inicia a API local; [`backend/src/app.js`](../backend/src/app.js) registra segurança, rotas e tratamento de erros; `web/vite.config.js` configura a compilação e `web/index.html` é o documento inicial. Banco, SMTP e origem dos links são configurados em `backend/src/config/`. Os arquivos JSON (`package.json`, lockfiles e `vercel.json`) permanecem sem comentários porque comentários os tornariam inválidos; seus papéis estão descritos nesta documentação.
+2. **Rotas e controle de acesso:** `backend/src/routes/` associa método e URL a um controller e aplica limites de tentativas; `backend/src/middlewares/` valida JWT e papel. As rotas não devem conter regras de negócio nem SQL.
+3. **Controllers:** `backend/src/controllers/` traduz HTTP para chamadas de serviço. O usuário autenticado vem do middleware, não de um ID enviado pelo navegador.
+4. **Services:** `backend/src/services/` valida os dados e aplica regras: autenticação, limites de ingresso, pagamento manual, upgrade, decisão administrativa, e-mails e check-in.
+5. **Repositories e banco:** `backend/src/repositories/` concentra SQL parametrizado e transações. `database/migrations/` define o esquema incremental; rode as migrations em ordem apenas em bancos que precisem daquela alteração.
+6. **Interface:** `web/src/main.jsx` monta React; `web/src/App.jsx` coordena sessão e telas; `web/src/features/` contém os fluxos de autenticação, início, compra, pedidos, administração e portaria; `web/src/lib/api.js` centraliza chamadas HTTP e token.
+
+### Trilhas para acompanhar fluxos
+
+- **Criar pedido:** `CriarPedido.jsx` → `lib/api.js` → rota `POST /pedidos` → controller de pedidos → `pedidos.service.js` → `pedidos.repository.js` → Neon. O serviço valida formato e aceite; o repositório recalcula valores, confere vagas/limites e grava pedido e ingressos em uma transação.
+- **Entrar e recuperar acesso:** telas em `web/src/features/auth/` → rotas `/auth` → `auth.controller.js` → `auth.service.js` → repositories de usuário/recuperação → serviço de e-mail. A API guarda hashes de senha/tokens e emite JWT; o middleware consulta usuário e papel no banco em cada requisição autenticada.
+- **Aprovar pagamento:** `PedidosAdmin.jsx` → `/admin/pedidos/:id/decisao` → controller → `admin-decisao.service.js` → repository. A transação registra decisão e códigos; o e-mail é enviado depois do commit, portanto uma falha de SMTP não desfaz a aprovação.
+- **Validar ingresso na festa:** `Checkin.jsx` → `/portaria/ingressos/:codigo` e `/baixa` → controller/serviço/repository da portaria. A baixa condicional impede que o mesmo código seja usado duas vezes.
+
+Os comentários nos arquivos explicam o papel de cada módulo e decisões que não são óbvias. Leia-os junto com o fluxo acima; os snapshots identificados como históricos no fim deste README servem apenas para contexto e não refletem o código executado.
+
 ## Rotas da API
 
 | Método e rota                                                                               | Perfil    |

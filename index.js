@@ -1,3 +1,4 @@
+// Estudo: Entrypoint Vercel: entrega o frontend e exporta a aplicação Express no mesmo domínio.
 import express from 'express';
 import api from './backend/src/app.js';
 

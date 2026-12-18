@@ -1,3 +1,4 @@
+-- Estudo: Adiciona o banco do recebedor e exige conjunto de dados Pix consistente.
 BEGIN;
 
 ALTER TABLE public.configuracao

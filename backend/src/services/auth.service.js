@@ -1,3 +1,4 @@
+// Estudo: Regras de cadastro, CPF, senha, verificação de e-mail, login e recuperação de senha.
 import bcrypt from 'bcryptjs';
 import { createHash, randomBytes } from 'node:crypto';
 import { SignJWT } from 'jose';

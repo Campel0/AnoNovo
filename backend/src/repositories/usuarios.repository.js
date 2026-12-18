@@ -1,3 +1,4 @@
+// Estudo: Consultas e gravações de usuário, credenciais e verificação de e-mail.
 import { db } from '../config/db.js';
 import { criarGerenciadorTransacao } from './transacao.js';
 

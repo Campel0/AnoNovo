@@ -1,3 +1,5 @@
+// Estudo: Valida participantes, tipos de ingresso e aceite da política antes da gravação.
+// Valida os campos de compra antes de chamar o repositório que faz a transação no Neon.
 import { z } from 'zod';
 import { criarPedido as gravarPedido } from '../repositories/pedidos.repository.js';
 
@@ -13,6 +15,7 @@ function criarErro(status, mensagem, detalhes) {
 }
 
 function hojeEmSaoPaulo() {
+  // Usa o fuso da festa para não validar datas com base no fuso configurado no servidor.
   const partes = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/Sao_Paulo',
     year: 'numeric',
@@ -48,6 +51,7 @@ function dataNascimentoValida(data) {
 }
 
 const esquemaPedido = z.object({
+  // A validação do serviço protege a API; o repositório repete regras críticas sob transação.
   ingressos: z
     .array(
       z.object({

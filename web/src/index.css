@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+/* Tokens visuais globais: prefira ajustar as cores aqui para manter consistência. */
 :root {
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
@@ -72,6 +73,7 @@ textarea:focus-visible {
   background: #5b45c6;
 }
 
+/* Acesso e autenticação: composição em duas colunas que se empilha em telas estreitas. */
 .auth-page {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(360px, 0.88fr);
@@ -306,6 +308,7 @@ textarea:focus-visible {
   font-size: 1.35rem;
 }
 
+/* Página pública do evento e seus blocos de local, data, preços e suporte. */
 .public-shell {
   width: min(1080px, 100%);
   margin: 0 auto;
@@ -530,6 +533,7 @@ textarea:focus-visible {
   cursor: not-allowed;
 }
 
+/* Compra, pagamento Pix, referência do pedido e histórico de pedidos. */
 .purchase-panel,
 .purchase-success {
   scroll-margin-top: 1rem;
@@ -790,6 +794,7 @@ textarea:focus-visible {
   border-top: 1px solid #e8e2d2;
 }
 
+/* Cartões de pedido, estados do pagamento e códigos liberados. */
 .order-list {
   display: grid;
   gap: 1rem;
@@ -1122,6 +1127,7 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+/* Ajustes de navegação e conteúdo para celulares. */
 @media (max-width: 560px) {
   .purchase-heading {
     align-items: flex-start;
@@ -1185,6 +1191,7 @@ textarea:focus-visible {
   min-width: 0;
 }
 
+/* Em tablet e celular, reduz colunas para evitar rolagem horizontal. */
 @media (max-width: 760px) {
   .auth-page {
     grid-template-columns: 1fr;
@@ -1242,6 +1249,7 @@ textarea:focus-visible {
   }
 }
 
+/* Respeita a preferência de acessibilidade do sistema operacional. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

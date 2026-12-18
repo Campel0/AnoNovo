@@ -1,3 +1,4 @@
+// Estudo: Localiza pedidos aprovados cujo e-mail ainda não foi registrado como enviado.
 import { db } from '../config/db.js';
 
 export async function listarPedidosSemEmailEnviado() {

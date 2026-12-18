@@ -1,3 +1,4 @@
+// Estudo: Armazena tokens de redefinição como hash e invalida sessões antigas.
 import { db } from '../config/db.js';
 import { criarGerenciadorTransacao } from './transacao.js';
 

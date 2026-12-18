@@ -1,3 +1,5 @@
+// Estudo: Reserva capacidade e cria pedido/ingressos em transação com preços do banco.
+// Persiste a compra; preço, pagamento, limite e capacidade são recalculados no servidor.
 import { db } from '../config/db.js';
 import { criarGerenciadorTransacao } from './transacao.js';
 
@@ -29,6 +31,7 @@ export async function criarPedido({
   try {
     await transacao.iniciar();
 
+    // Bloqueia a configuração durante a reserva para serializar compras concorrentes.
     const resultadoConfiguracao = await conexao.query(
       `select
          capacidade,
@@ -59,6 +62,7 @@ export async function criarPedido({
       throw criarErro(409, 'O prazo para compra de ingressos terminou.');
     }
 
+    // O navegador escolhe o tipo, mas nunca determina quanto será cobrado.
     const resultadoPrecos = await conexao.query(
       'select item, valor from public.precos',
     );
@@ -94,6 +98,7 @@ export async function criarPedido({
       };
     });
 
+    // Conta compras ainda válidas da mesma conta, incluindo pedidos separados.
     const resultadoIngressosAtivos = await conexao.query(
       `select count(*)::integer as quantidade
        from public.ingressos as i
@@ -125,6 +130,7 @@ export async function criarPedido({
       0,
     );
 
+    // A mesma reserva impede vender mais lugares que a capacidade total da festa.
     const resultadoOcupacao = await conexao.query(
       `select count(*)::integer as quantidade
        from public.ingressos as i
@@ -180,6 +186,7 @@ export async function criarPedido({
       );
     }
 
+    // Só confirma quando pedido e todos os ingressos foram gravados juntos.
     await transacao.confirmar();
 
     return {

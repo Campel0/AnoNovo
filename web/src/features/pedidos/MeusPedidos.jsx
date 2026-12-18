@@ -1,3 +1,4 @@
+// Estudo: Acompanha estados de pedidos, ingressos, pagamento e upgrades.
 import { useEffect, useState } from 'react';
 import { api } from '../../lib/api.js';
 import DadosPix from './DadosPix.jsx';

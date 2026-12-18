@@ -1,3 +1,4 @@
+// Estudo: Mostra dados do recebedor e permite copiar a chave Pix.
 import { useId, useState } from 'react';
 
 export default function DadosPix({ recebedor, banco, chave }) {

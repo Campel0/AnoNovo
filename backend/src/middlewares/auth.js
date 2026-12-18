@@ -1,3 +1,5 @@
+// Estudo: Valida JWT, sessão ainda vigente e carrega identidade e papel atuais do banco.
+// Autentica o Bearer JWT e recarrega papel/versão de sessão do banco em cada chamada.
 import { jwtVerify } from 'jose';
 import { buscarPorId } from '../repositories/usuarios.repository.js';
 
@@ -23,6 +25,7 @@ export async function exigirLogin(req, res, next) {
   let payload;
 
   try {
+    // Restringe algoritmo, emissor e audiência para rejeitar tokens de outros contextos.
     const resultado = await jwtVerify(
       partes[1],
       new TextEncoder().encode(segredo),
@@ -45,12 +48,14 @@ export async function exigirLogin(req, res, next) {
     return res.status(401).json({ erro: 'Sessão inválida.' });
   }
 
+  // O papel confiável vem do banco, não de um valor que o cliente possa editar no JWT.
   const usuario = await buscarPorId(payload.sub);
 
   if (!usuario) {
     return res.status(401).json({ erro: 'Sessão inválida.' });
   }
 
+  // Incrementar sessao_versao invalida todos os JWTs emitidos antes da troca de senha.
   if ((payload.ver ?? 0) !== Number(usuario.sessao_versao ?? 0)) {
     return res.status(401).json({ erro: 'Sessão inválida ou encerrada.' });
   }

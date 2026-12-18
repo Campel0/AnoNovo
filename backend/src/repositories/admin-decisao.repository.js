@@ -1,3 +1,5 @@
+// Estudo: Registra decisão, ativa upgrade ou gera códigos numa transação.
+// Decide um pagamento de forma atômica e gera códigos apenas quando a aprovação é válida.
 import { randomInt } from 'node:crypto';
 import { db } from '../config/db.js';
 import { criarGerenciadorTransacao } from './transacao.js';
@@ -11,6 +13,7 @@ function criarErro(status, mensagem) {
 }
 
 function gerarCodigo(usadosNestaTransacao) {
+  // Evita caracteres visualmente ambíguos; o conjunto também evita colisão no mesmo lote.
   for (let tentativa = 0; tentativa < 100; tentativa += 1) {
     let codigo = '';
 
@@ -30,6 +33,7 @@ function gerarCodigo(usadosNestaTransacao) {
 }
 
 async function atribuirCodigo(conexao, ingressoId, usadosNestaTransacao) {
+  // Savepoint permite tentar outro código se houver colisão com um código já salvo.
   for (let tentativa = 0; tentativa < 10; tentativa += 1) {
     const codigo = gerarCodigo(usadosNestaTransacao);
 
@@ -82,6 +86,7 @@ export async function decidirPedido({
   try {
     await transacao.iniciar();
 
+    // Serializa decisões e criação de pedidos sobre os limites globais do evento.
     const resultadoConfiguracao = await conexao.query(
       `select id
        from public.configuracao
@@ -114,6 +119,7 @@ export async function decidirPedido({
     }
 
     if (decisao === 'APROVAR') {
+      // Upgrade altera o ingresso existente; uma compra normal recebe um código por ingresso.
       if (pedido.upgrade_ingresso_id) {
         const resultadoUpgrade = await conexao.query(
           `update public.ingressos

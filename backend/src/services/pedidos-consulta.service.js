@@ -1,3 +1,4 @@
+// Estudo: Coordena a consulta dos pedidos associados ao comprador.
 import {
   listarPedidosDoComprador,
 } from '../repositories/pedidos-consulta.repository.js';

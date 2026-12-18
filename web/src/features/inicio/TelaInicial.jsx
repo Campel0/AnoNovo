@@ -1,3 +1,4 @@
+// Estudo: Apresenta dados do evento, preços e caminhos para comprar ou entrar.
 const NOMES_PRECOS = {
   entrada: 'Entrada',
   open_bar: 'Open bar como adicional após comprar a entrada',

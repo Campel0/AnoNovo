@@ -1,3 +1,4 @@
+// Estudo: Escolhe a origem segura para links de confirmação e recuperação enviados por e-mail.
 const URL_PUBLICA_PADRAO = 'https://anonovo-mu.vercel.app';
 
 function ehLocal(url) {

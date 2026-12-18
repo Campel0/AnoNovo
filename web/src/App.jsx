@@ -1,3 +1,4 @@
+// Estudo: Coordena sessão, rotas/telas de autenticação e navegação por perfil.
 import { useEffect, useState } from 'react';
 import Checkin from './features/portaria/Checkin.jsx';
 import ConfirmarEmail from './features/auth/ConfirmarEmail.jsx';
@@ -14,6 +15,7 @@ import {
 } from './lib/api.js';
 
 function obterTokenVerificacaoDaUrl() {
+  // O token vem no fragmento da URL, que não é enviado ao servidor HTTP.
   const hash = window.location.hash.slice(1);
   return new URLSearchParams(hash).get('verificar-email');
 }
@@ -48,6 +50,7 @@ export default function App() {
   useEffect(() => {
     if (!tokenVerificacao || !window.location.hash) return;
 
+    // Remove o token do histórico do navegador depois de copiá-lo para o estado React.
     window.history.replaceState(
       null,
       '',
@@ -99,6 +102,7 @@ export default function App() {
       setErro('');
 
       try {
+        // Revalida o token com a API e obtém o papel atual definido no banco.
         const dadosUsuario = await api('/me');
         if (ativo) setUsuario(dadosUsuario);
       } catch (falha) {
@@ -133,6 +137,7 @@ export default function App() {
   }
 
   function sair() {
+    // A sessão local é apagada e a navegação retorna à tela pública.
     limparSessao();
     setUsuario(null);
     setErro('');
@@ -214,6 +219,7 @@ export default function App() {
     return <Checkin onSair={sair} />;
   }
 
+  // A seção de administração só é renderizada para admin; a API também protege as rotas.
   const secoes = [
     { id: 'inicio', rotulo: 'Início' },
     { id: 'compra', rotulo: 'Comprar ingresso' },

@@ -1,3 +1,4 @@
+// Estudo: Consulta fila administrativa e relação de ingressos aprovados.
 import { db } from '../config/db.js';
 
 export async function listarPedidosEmAnalise() {

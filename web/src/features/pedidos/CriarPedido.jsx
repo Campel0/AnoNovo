@@ -1,3 +1,4 @@
+// Estudo: Formulário de compra, limite por conta, resumo e instruções do Pix.
 import { useEffect, useId, useRef, useState } from 'react';
 import { api } from '../../lib/api.js';
 import DadosPix from './DadosPix.jsx';

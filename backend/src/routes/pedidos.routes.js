@@ -1,3 +1,4 @@
+// Estudo: Rotas autenticadas para criar pedido, listar pedidos e avisar pagamento.
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { informarPagamento } from '../controllers/pedidos-pagamento.controller.js';

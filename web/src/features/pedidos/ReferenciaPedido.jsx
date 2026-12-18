@@ -1,3 +1,4 @@
+// Estudo: Exibe e copia a referência curta do pedido.
 import { useId, useState } from 'react';
 
 export default function ReferenciaPedido({ pedidoId, compact = false }) {

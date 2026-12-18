@@ -1,3 +1,4 @@
+// Estudo: Explica a sequência de pagamento e conferência manual do Pix.
 import { useId } from 'react';
 
 function formatarData(data) {

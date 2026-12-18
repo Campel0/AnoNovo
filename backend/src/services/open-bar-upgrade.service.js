@@ -1,3 +1,4 @@
+// Estudo: Valida titularidade, elegibilidade e aceite antes de pedir upgrade.
 import { z } from 'zod';
 import { criarUpgradeOpenBar as gravarUpgrade } from '../repositories/open-bar-upgrade.repository.js';
 import { VERSAO_POLITICA } from './pedidos.service.js';

@@ -1,3 +1,4 @@
+// Estudo: Campo reutilizável que permite alternar entre senha oculta e visível.
 import { useState } from 'react';
 
 export default function CampoSenha({

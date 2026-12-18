@@ -1,3 +1,4 @@
+// Estudo: Consulta ingresso e registra baixa sem expor dados pessoais desnecessários.
 import {
   consultarIngresso,
   darBaixaIngresso,

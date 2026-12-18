@@ -1,3 +1,4 @@
+// Estudo: Rotas públicas de cadastro, login, confirmação e recuperação de senha.
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import {

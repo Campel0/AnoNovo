@@ -1,3 +1,4 @@
+// Estudo: Lê dados mínimos para e-mail e registra o resultado do envio.
 import { db } from '../config/db.js';
 
 export async function buscarDadosEmailIngresso(pedidoId) {

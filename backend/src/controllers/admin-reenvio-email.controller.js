@@ -1,3 +1,4 @@
+// Estudo: Solicita reenvio de e-mail para um pedido aprovado.
 import {
   reenviarEmailIngresso,
 } from '../services/admin-reenvio-email.service.js';

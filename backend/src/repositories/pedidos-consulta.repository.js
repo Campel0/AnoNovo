@@ -1,3 +1,4 @@
+// Estudo: Busca pedidos do comprador sem misturar dados de outras contas.
 import { db } from '../config/db.js';
 
 export async function listarPedidosDoComprador(compradorId) {

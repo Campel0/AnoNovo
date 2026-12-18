@@ -1,3 +1,4 @@
+// Estudo: Gerencia ciclo da transação e devolução segura de uma conexão do pool.
 export function criarGerenciadorTransacao(conexao) {
   let aberta = false;
   let liberada = false;
@@ -20,6 +21,7 @@ export function criarGerenciadorTransacao(conexao) {
         await conexao.query('rollback');
         aberta = false;
       } catch {
+        // Se rollback falhar, descarta a conexão para ela não voltar ao pool em estado incerto.
         try {
           conexao.release(true);
         } catch {

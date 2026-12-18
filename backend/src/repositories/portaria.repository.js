@@ -1,3 +1,4 @@
+// Estudo: Consulta código aprovado e efetua check-in atômico de uso único.
 import { db } from '../config/db.js';
 
 export async function buscarIngressoPorCodigo(codigo) {

@@ -1,3 +1,4 @@
+// Estudo: Painel admin para revisar pagamentos, decisões e ingressos aprovados.
 import { useEffect, useState } from 'react';
 import { api } from '../../lib/api.js';
 

@@ -1,3 +1,4 @@
+// Estudo: Monta o link de verificação e envia a mensagem de confirmação de conta.
 import { enviarEmail } from '../config/email.js';
 import { obterUrlWeb } from '../config/url-web.js';
 

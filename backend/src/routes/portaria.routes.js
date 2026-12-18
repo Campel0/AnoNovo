@@ -1,3 +1,4 @@
+// Estudo: Rotas protegidas para consultar códigos e registrar check-in.
 import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import {

@@ -1,3 +1,4 @@
+// Estudo: Cria e lê pedidos de adicional ligados ao ingresso original.
 import { db } from '../config/db.js';
 import { criarGerenciadorTransacao } from './transacao.js';
 

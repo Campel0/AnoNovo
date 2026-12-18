@@ -1,3 +1,4 @@
+-- Estudo: Esquema inicial: papéis, estados, usuários, preços, festa, pedidos e ingressos.
 BEGIN;
 
 CREATE TYPE public.papel AS ENUM (

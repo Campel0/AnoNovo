@@ -1,3 +1,4 @@
+// Estudo: Monta e envia o e-mail com códigos individuais dos ingressos aprovados.
 import { enviarEmail } from '../config/email.js';
 import {
   buscarDadosEmailIngresso,

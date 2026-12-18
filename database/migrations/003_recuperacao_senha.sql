@@ -1,3 +1,4 @@
+-- Estudo: Adiciona tokens de recuperação de senha e versão para invalidar sessões.
 BEGIN;
 
 ALTER TABLE public.usuarios

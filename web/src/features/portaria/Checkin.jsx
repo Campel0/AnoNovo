@@ -1,3 +1,4 @@
+// Estudo: Interface de consulta de código e confirmação de entrada na portaria.
 import { useState } from 'react';
 import { api } from '../../lib/api.js';
 

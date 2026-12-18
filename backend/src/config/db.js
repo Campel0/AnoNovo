@@ -1,3 +1,4 @@
+// Estudo: Pool de conexões PostgreSQL com TLS e limites ajustados para o Neon/serverless.
 import pg from 'pg';
 
 export const db = new pg.Pool({

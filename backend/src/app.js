@@ -1,3 +1,5 @@
+// Estudo: Aplicação Express: configura segurança, rotas da API, health checks e respostas de erro.
+// Monta o Express: configura proteções globais, registra endpoints e padroniza erros HTTP.
 import cors from 'cors';
 import express from 'express';
 import helmet from 'helmet';
@@ -10,6 +12,7 @@ import pedidosRoutes from './routes/pedidos.routes.js';
 import portariaRoutes from './routes/portaria.routes.js';
 
 const app = express();
+// Em produção frontend e API compartilham origem; CORS só é necessário no desenvolvimento local.
 const origemWeb = process.env.WEB_URL || 'http://localhost:5173';
 
 app.set('trust proxy', process.env.NODE_ENV === 'production' ? 1 : false);
@@ -20,11 +23,13 @@ if (process.env.NODE_ENV !== 'production') {
 app.use(express.json({ limit: '10kb' }));
 
 app.get('/health', (_req, res) => {
+  // Verifica que o processo responde, sem consultar dependências externas.
   res.json({ ok: true });
 });
 
 app.get('/ready', async (_req, res) => {
   try {
+    // Readiness inclui a dependência principal: o banco precisa aceitar uma consulta.
     await db.query('select 1');
     return res.status(200).json({ ok: true });
   } catch (erro) {
@@ -63,6 +68,7 @@ app.get('/me', exigirLogin, (req, res) => {
 });
 
 app.use((erro, _req, res, _next) => {
+  // Só erros marcados como seguros podem revelar mensagens de configuração ao cliente.
   const status = Number.isInteger(erro.status)
     ? erro.status
     : Number.isInteger(erro.statusCode)

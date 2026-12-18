@@ -1,3 +1,4 @@
+// Estudo: Registra o aviso de Pix sem aprovar o pagamento.
 import {
   informarPagamento as informarPagamentoService,
 } from '../services/pedidos-pagamento.service.js';

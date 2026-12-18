@@ -1,3 +1,4 @@
+// Estudo: Abre uma solicitação de upgrade do ingresso do comprador.
 import {
   criarUpgradeOpenBar as criarUpgradeService,
 } from '../services/open-bar-upgrade.service.js';

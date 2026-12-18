@@ -1,3 +1,4 @@
+// Estudo: Transporte SMTP reutilizável; credenciais vêm do ambiente e erros não expõem segredos.
 import nodemailer from 'nodemailer';
 
 let transportador;
